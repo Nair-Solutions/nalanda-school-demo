@@ -18,8 +18,8 @@ export async function GET(request: Request, { params }: { params: Promise<{ path
     headers: {
       "Content-Type": result.blob.contentType,
       "Content-Length": String(result.blob.size),
-      // Uploads get a random suffix, so a URL never changes content.
-      "Cache-Control": "public, max-age=31536000, immutable",
+      // Short cache so a file the school deletes stops being served within the hour.
+      "Cache-Control": "public, max-age=3600",
       "Content-Disposition": `${download ? "attachment" : "inline"}; filename="${name.replace(/"/g, "")}"`,
       "X-Content-Type-Options": "nosniff",
     },
