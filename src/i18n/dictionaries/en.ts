@@ -326,8 +326,21 @@ const en = {
     whatsapp: "WhatsApp",
   },
   whatsappChat: {
-    open: "Chat with us on WhatsApp",
-    title: "Chat with the school",
+    open: "Ask a question",
+    title: "Nalanda help desk",
+    hello:
+      "Hello! Ask me about admission, fees, classes, books or holidays. You can also tap a question below.",
+    popular: "Popular questions",
+    ask: "Type your question…",
+    send: "Send",
+    noAnswer:
+      "I don’t have that answer yet. Leave your name and mobile number and the school office will call you back.",
+    callMe: "Talk to the school office",
+    callSubmit: "Request a call back",
+    callSaved: "Thank you! The school office will call you back soon.",
+    openPage: "Open the page",
+    back: "Back",
+    whatsappButton: "WhatsApp",
     body: "Leave your name and mobile number so the office can call you back, then continue on WhatsApp.",
     name: "Your name",
     phone: "Mobile number",

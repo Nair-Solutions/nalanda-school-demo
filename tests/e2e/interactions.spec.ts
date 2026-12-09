@@ -47,10 +47,13 @@ test.describe("enquiry form", () => {
   }
 
   test("does not claim success when delivery is not configured", async ({ page }) => {
+    // Real servers now keep every enquiry in the inbox, so simulate one with no email and no storage.
+    await page.route("**/api/enquiry", (route) =>
+      route.fulfill({ status: 503, json: { ok: false, status: "notConfigured" } }),
+    );
     await page.goto("/en/admission");
     await fillValid(page);
     await page.getByTestId("enquiry-submit").click();
-    // In this test environment no provider is configured, so the honest error must appear.
     await expect(page.getByTestId("enquiry-error")).toContainText("not switched on yet");
     await expect(page.getByTestId("enquiry-success")).toHaveCount(0);
   });

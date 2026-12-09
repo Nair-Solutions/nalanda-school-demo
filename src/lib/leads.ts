@@ -15,7 +15,7 @@ export type LeadStatus = (typeof leadStatuses)[number];
 export interface Lead extends Omit<EnquiryInput, "consent"> {
   id: string;
   receivedAt: string;
-  source: "form" | "whatsapp";
+  source: "form" | "whatsapp" | "chat";
   locale: string;
   status: LeadStatus;
   note: string;

@@ -154,6 +154,8 @@ export const partsSchema = z.object({
   footerLinks: z.array(z.object({ label: bi, href: link, ...buttonLook })),
   /** Who receives website enquiries by email (empty = the address set on the server). */
   enquiryEmails: z.array(z.union([z.literal(""), z.email("Enter a valid email address")])).max(10),
+  /** Questions the chat button answers. `keywords` = other words parents might type. */
+  faqs: z.array(z.object({ id, question: bi, keywords: text, answer: bi, href: link })),
   whatsappChat: z.object({
     enabled: z.boolean(),
     number: z.string().regex(/^\+?[\d\s-]{0,20}$/, "Digits only, e.g. +91 98765 43210"),
@@ -217,6 +219,90 @@ export const seedContent: SiteContent = {
   sections: {},
   footerLinks: [],
   enquiryEmails: [],
+  faqs: [
+    {
+      id: "admission",
+      question: { en: "How do I apply for admission?", hi: "प्रवेश के लिए आवेदन कैसे करें?" },
+      keywords:
+        "admission admit apply application join enrol enroll registration form प्रवेश दाखिला आवेदन",
+      answer: {
+        en: "Read about the school, then send an enquiry from the Admission page. The school office will contact you with the next steps.",
+        hi: "विद्यालय के बारे में पढ़ें, फिर प्रवेश पृष्ठ से पूछताछ भेजें। विद्यालय कार्यालय अगले चरणों के लिए आपसे संपर्क करेगा।",
+      },
+      href: "/admission",
+    },
+    {
+      id: "fees",
+      question: { en: "What are the fees?", hi: "शुल्क कितना है?" },
+      keywords: "fee fees cost charges payment tuition money शुल्क फीस भुगतान",
+      answer: {
+        en: "The fee structure is shared by the school office. Leave your mobile number below and the office will call you with the details.",
+        hi: "शुल्क विवरण विद्यालय कार्यालय द्वारा दिया जाता है। नीचे अपना मोबाइल नंबर दें, कार्यालय आपको विवरण के साथ कॉल करेगा।",
+      },
+      href: "",
+    },
+    {
+      id: "classes",
+      question: {
+        en: "Which classes does the school teach?",
+        hi: "विद्यालय में कौन-सी कक्षाएँ हैं?",
+      },
+      keywords: "classes class grade standard nursery higher secondary 12 कक्षा कक्षाएँ",
+      answer: {
+        en: "The school teaches students up to Class 12 (higher secondary).",
+        hi: "विद्यालय में कक्षा 12 (हायर सेकेंडरी) तक पढ़ाई होती है।",
+      },
+      href: "/academics",
+    },
+    {
+      id: "medium",
+      question: { en: "What is the medium of instruction?", hi: "पढ़ाई का माध्यम क्या है?" },
+      keywords: "medium language english hindi teaching माध्यम भाषा अंग्रेज़ी",
+      answer: { en: "Classes are taught in English.", hi: "पढ़ाई अंग्रेज़ी माध्यम में होती है।" },
+      href: "/academics",
+    },
+    {
+      id: "location",
+      question: { en: "Where is the school?", hi: "विद्यालय कहाँ है?" },
+      keywords: "where location located address map directions reach पता स्थान कहाँ",
+      answer: {
+        en: "The school is in Bhilai, Chhattisgarh. See the Contact page for the location.",
+        hi: "विद्यालय भिलाई, छत्तीसगढ़ में है। स्थान के लिए संपर्क पृष्ठ देखें।",
+      },
+      href: "/contact",
+    },
+    {
+      id: "books",
+      question: { en: "Where can I find the book list?", hi: "पुस्तक सूची कहाँ मिलेगी?" },
+      keywords: "book books list syllabus textbooks study material पुस्तक किताब सूची",
+      answer: {
+        en: "The book list is published under Rules & Regulations → Book List.",
+        hi: "पुस्तक सूची नियम और विनियम → पुस्तक सूची में प्रकाशित है।",
+      },
+      href: "/book-list",
+    },
+    {
+      id: "calendar",
+      question: { en: "When are the holidays and exams?", hi: "छुट्टियाँ और परीक्षाएँ कब हैं?" },
+      keywords:
+        "holiday holidays vacation exam exams calendar timetable dates छुट्टी परीक्षा कैलेंडर",
+      answer: {
+        en: "Holidays and exam dates are in the Academic Calendar.",
+        hi: "छुट्टियों और परीक्षाओं की तिथियाँ शैक्षणिक कैलेंडर में हैं।",
+      },
+      href: "/academic-calendar",
+    },
+    {
+      id: "contact",
+      question: { en: "How do I contact the school?", hi: "विद्यालय से संपर्क कैसे करें?" },
+      keywords: "contact phone call number email talk office principal संपर्क फोन नंबर",
+      answer: {
+        en: "Send an enquiry from the Contact page, or leave your mobile number below and the office will call you.",
+        hi: "संपर्क पृष्ठ से पूछताछ भेजें, या नीचे अपना मोबाइल नंबर दें और कार्यालय आपको कॉल करेगा।",
+      },
+      href: "/contact",
+    },
+  ],
   whatsappChat: { enabled: false, number: schoolFacts.whatsapp ?? "" },
   hiddenNotices: [],
 };

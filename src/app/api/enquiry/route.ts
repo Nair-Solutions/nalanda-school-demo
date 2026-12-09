@@ -57,7 +57,7 @@ export async function POST(request: NextRequest) {
 
   const locale = typeof body.locale === "string" && isLocale(body.locale) ? body.locale : "en";
 
-  const source = body.source === "whatsapp" ? "whatsapp" : "form";
+  const source = body.source === "whatsapp" || body.source === "chat" ? body.source : "form";
   const recipients = (await getContent()).enquiryEmails.filter(Boolean);
   // Saved to the enquiries inbox and emailed independently: either one reaching the school is a success.
   const [stored, delivery] = await Promise.all([

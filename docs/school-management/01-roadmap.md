@@ -8,7 +8,15 @@ Draft for discussion, revised 10 December 2026.
 > 2–4 sections per class and its own buses. Every number marked _(assumption)_ is to be confirmed with
 > the school. Section 10 lists the questions we need answered.
 
-> **What changed in this revision.** Student attendance is now a module of its own with its own access:
+> **Latest change: built on an existing platform.** Instead of writing everything from scratch, the
+> school system will be built on an existing ERP platform that is already running in production in
+> Bhilai, with its Android staff app. Staff HR, geo-tagged staff attendance, payroll, salary advances,
+> accounts, purchase, inventory, renewals, reminders, notifications, receipts, vehicle tracking and call
+> logs already exist in it. This brings the build down from about 21 to about **12 working days (11–23
+> December)**, leaves a week for tests before 31 December, and lets staff modules start in January.
+> Section 4 marks every module **Reused**, **Adapted** or **New**.
+
+> **Earlier changes.** Student attendance is now a module of its own with its own access:
 > teachers mark it in class on their phones, parents are told at once in the app (and on WhatsApp where
 > the school turns it on), parents acknowledge absences and send leave requests in advance. Parents can
 > sign in with a mobile OTP or with email and password. The full finance department (accounts, profit and loss, balance
@@ -62,9 +70,24 @@ the public website.
 3. **Enter once.** An enquiry becomes an applicant, then a student; the same record drives fees, attendance, results, library, TC and UDISE+. A fee receipt, a vendor payment or a payslip posts itself into the accounts.
 4. **Money is exact and auditable.** Double-entry accounts, every receipt and voucher numbered, no edits without a reason, a full audit trail.
 5. **Children's data is protected** to the standard of India's DPDP Act 2023 (verifiable parental consent, minimal data, India-hosted).
-6. **Built fast, tested properly.** Everything is built by 31 December 2026; nothing goes live until the school has tested it with its own data.
+6. **Reuse before building.** What a proven platform already does well is reused, not rewritten.
+7. **Built fast, tested properly.** Everything is built by 31 December 2026; nothing goes live until the school has tested it with its own data.
 
 ## 4. What will be built (all by 31 December 2026)
+
+**Reused** = already in the platform, set up for the school. **Adapted** = in the platform, changed for
+a school. **New** = written for the school.
+
+| Area                                                    | Status   | Share of the work today |
+| ------------------------------------------------------- | -------- | ----------------------- |
+| Staff HR, staff attendance with geo-tagging, leave, payroll, advances | Reused   | set-up only             |
+| Accounts, P&L, balance sheet, bank, GST                  | Reused   | set-up only             |
+| Purchase, vendors, stock, assets                         | Reused   | set-up only             |
+| Renewals, reminders, notifications, WhatsApp, approvals  | Reused   | set-up only             |
+| Roles, permissions, audit log, numbering, financial years, Hindi | Reused   | set-up only             |
+| Android staff app (offline, push, location, call logs, scanner) | Reused   | new school screens      |
+| Fee invoices and receipts, parent login, bus tracking, library scanning, event costs | Adapted  | about a third new       |
+| Classes, students, admissions, fee structures, student attendance and parent alerts, exams, homework, timetable, library loans, parent screens | New      | all new                 |
 
 ### 4.0 Website editor. **Done (live now)**
 
@@ -72,7 +95,7 @@ the public website.
 - Upload PDFs and pictures parents can view and download; add new pages and sections.
 - Draft, preview and publish, with every published version kept for one-click restore.
 
-### 4.1 Foundation, sign-in and students
+### 4.1 Foundation, sign-in and students (Adapted: users, roles and login reused; school records new)
 
 | Module                    | Key features                                                                                                                                                       |
 | ------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -81,7 +104,7 @@ the public website.
 | Admissions                | Website enquiry form flows straight in; enquiry → follow-up → application → test/interview → offer → enrolment; RTE 25% quota; documents upload                    |
 | Student information (SIS) | Admission register (SR no.), profile, parents/guardians, siblings, documents, medical notes, APAAR/PEN IDs, promotion, TC, bonafide and character certificates     |
 
-### 4.2 Student attendance (separate module and access)
+### 4.2 Student attendance (New, separate module and access)
 
 Attendance has its own screens and its own permission. Only the teachers assigned to a class can mark
 it; the class teacher, principal and an attendance coordinator can correct it, with a reason that is kept.
@@ -101,7 +124,7 @@ it; the class teacher, principal and an attendance coordinator can correct it, w
 | Reports                  | Daily class-wise summary, classes not yet marked, monthly register (printable), each student's attendance %, children below 75% flagged               |
 | Parent view              | Calendar of the child's present, absent, leave and late days, and attendance % for the month and year                                                |
 
-### 4.3 Fees, receipts and online payment
+### 4.3 Fees, receipts and online payment (Adapted from invoices and receipts)
 
 | Module           | Key features                                                                                                                                                           |
 | ---------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -109,7 +132,7 @@ it; the class teacher, principal and an attendance coordinator can correct it, w
 | Printed receipts | Full receipt with school name, logo, address, receipt no., date, student, class, every fee head and concession, amount in words, mode, cashier; A4/A5 and thermal print |
 | Online payments  | UPI, cards and netbanking through a payment gateway (e.g. Razorpay); automatic receipts on WhatsApp and in the app; reconciliation with the bank settlement report      |
 
-### 4.4 Finance and accounts department
+### 4.4 Finance and accounts department (Reused)
 
 | Module                   | Key features                                                                                                                                                               |
 | ------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -118,10 +141,10 @@ it; the class teacher, principal and an attendance coordinator can correct it, w
 | Reports                  | Trial balance, **income and expenditure / profit and loss**, **balance sheet**, receipts and payments account, month-wise and head-wise expenses, budget vs actual          |
 | Vendor payables          | Vendor bills, due dates, part payments, TDS deduction, ageing (0–30, 31–60, 60+ days), payment pending list, reminder before each due date                                 |
 | Expenses                 | Expense vouchers with bill photo, approval by principal or trustee above a limit, petty cash                                                                                |
-| Budgets                  | Yearly budget by head (salaries, maintenance, events, transport…), actual vs budget each month                                                                              |
-| Export                   | Tally export for the CA; all reports to Excel and PDF                                                                                                                       |
+| Budgets                  | Yearly budget by head (salaries, maintenance, events, transport…), actual vs budget each month (new)                                                                              |
+| Export                   | All reports to Excel and PDF; Tally export for the CA if needed (new)                                                                                                                       |
 
-### 4.5 Purchase, stock and assets
+### 4.5 Purchase, stock and assets (Reused)
 
 | Module              | Key features                                                                                                                                       |
 | ------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -130,7 +153,7 @@ it; the class teacher, principal and an attendance coordinator can correct it, w
 | Stock & store       | Stationery, uniforms, books for sale; stock in and out; low-stock alert; store sales to students with receipts                                     |
 | Asset register      | Furniture, computers, lab equipment, vehicles; tag number, location, value, depreciation, warranty and AMC dates                                   |
 
-### 4.6 Events and annual functions
+### 4.6 Events and annual functions (Adapted: costs tagged to each event)
 
 | Module          | Key features                                                                                                                         |
 | --------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
@@ -138,23 +161,26 @@ it; the class teacher, principal and an attendance coordinator can correct it, w
 | Event spending  | Every purchase and expense tagged to the event; any money collected from students or sponsors recorded against it                     |
 | Event report    | Budget vs actual, income vs cost, net cost per event, compared with last year                                                         |
 
-### 4.7 Renewals and reminders
+### 4.7 Renewals and reminders (Reused)
 
 | Module             | Key features                                                                                                                                                         |
 | ------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Renewals register  | CBSE affiliation, fire NOC, building and vehicle insurance, vehicle fitness, permit and PUC, software and domain, AMCs, rent and lease agreements, staff police checks |
 | Reminders          | WhatsApp, email and app reminders 30, 15, 7 and 1 days before; escalate to the principal if not marked done                                                          |
-| Teacher reminders  | Teachers set their own reminders in the phone app (date, time, note, repeat daily/weekly) and get a notification on Android; school-set reminders for attendance and marks deadlines |
+| Teacher reminders  | Teachers set their own reminders in the staff app (date, time, note, repeat daily/weekly) and get a notification on Android; school-set reminders for attendance and marks deadlines |
 
-### 4.8 HR and payroll
+### 4.8 HR, staff attendance and payroll (Reused)
 
 | Module   | Key features                                                                                                                                                       |
 | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Staff HR | Staff records, documents, qualifications, staff attendance, leave requests and approvals, leave balances                                                            |
+| Staff HR | Staff records, documents, qualifications, departments and reporting lines, onboarding and exit, recruitment, discipline, helpdesk |
+| Staff attendance | Login and logout time from the phone app; **geo-tagged**: a punch counts only inside the school's location radius; selfie at punch-in; shifts, late and early report, automatic absent, overtime; biometric devices can feed in too |
+| Leave    | Leave types and balances, requests and approvals, comp-off, school and government holidays                                         |
+| Advances | Salary advances and staff loans with monthly recovery from salary; reimbursement claims                                           |
 | Payroll  | Salary structure per staff (basic, DA, HRA, allowances), loss of pay from attendance, PF, ESI, professional tax, TDS, advances and loan deductions, arrears, bonus |
 | Output   | Payslips (PDF, in the app), salary register, bank transfer file, PF/ESI challan figures, Form 16 data; salaries post into the accounts automatically                |
 
-### 4.9 Library with barcodes
+### 4.9 Library with barcodes (Adapted scanning; loans new)
 
 | Module          | Key features                                                                                                                                                  |
 | --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -164,7 +190,7 @@ it; the class teacher, principal and an attendance coordinator can correct it, w
 | Rules & fines   | Loan period and limit per class; overdue list; fines added to the student's fee account; lost or damaged books                                                 |
 | Parents         | Parents and students see the books issued and due dates in the app; overdue reminders on WhatsApp                                                              |
 
-### 4.10 Daily school life
+### 4.10 Daily school life (New, on the reused messaging and app)
 
 | Module                  | Key features                                                                                                                         |
 | ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
@@ -173,8 +199,20 @@ it; the class teacher, principal and an attendance coordinator can correct it, w
 | Homework & diary        | Daily homework with attachments; parents acknowledge; class diary                                                                    |
 | Exams & report cards    | Exam terms, marks entry, CBSE grading, co-scholastic areas, NEP 2020 holistic progress card, PDF report cards, results to parents      |
 | Study material          | Notes, worksheets and videos per class and subject                                                                                   |
-| Parent & teacher app    | Installable app (PWA) for Android and iPhone in English and Hindi, with push notifications                                           |
+| Staff app               | The platform's Android app for teachers, office staff and drivers: attendance, reminders, approvals, scanning; works offline (Reused) |
+| Parent app              | Installable app (PWA) for Android and iPhone in English and Hindi, with push notifications (New)                                     |
 | Trustee dashboard       | Collection vs expected, dues by class, enrolment, attendance %, expenses by head, P&L to date, vendor dues, upcoming renewals          |
+
+### 4.11 Transport: bus tracking and driver call logs (Adapted)
+
+| Feature              | How it works                                                                                                                         |
+| -------------------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| Driver app           | Drivers and attendants use the same Android staff app; their duty is a shift with geo-tagged start and end                            |
+| Movement tracking    | During the shift the phone records the bus position every 2 minutes while moving (every 10 when stopped); works through dead zones and flags faked locations |
+| Route history        | The office sees each bus on a map, its route for the day, stops and time at each stop                                                |
+| Parents              | Parents see their child's bus on a map during pickup and drop; alert when the bus is near their stop                                  |
+| Call logs            | Calls made and received on the school's driver and staff phones are logged in the system (school-owned Android phones only)           |
+| Routes and fees      | Routes, stops, vehicles, drivers, students per stop, transport fee per stop                                                            |
 
 ### What parents are told on WhatsApp
 
@@ -192,38 +230,45 @@ it; the class teacher, principal and an attendance coordinator can correct it, w
 
 ### After go-live (not in the 31 December build)
 
-- Transport with GPS bus tracking and pickup/drop alerts.
 - Visitor and gate management.
 - UDISE+ and CBSE exports, mandatory disclosure page fed from live data.
 - Trustee analytics v2 (year-on-year trends, fee-default risk).
-- Native Play Store app (if the installable app is not enough), online classes, AI helpers, multi-campus.
+- Parent app on the Play Store (parents use the installable web app until then), online classes, AI helpers, multi-campus.
 
 ## 5. Timeline
 
 ```
                  Dec 2026        Jan 2027     Feb 2027      Mar 2027      Apr 2027
-Build            ███ (11–31 Dec)
+Build            ██ (11–23 Dec)
+Tests + buffer     █ (24–31 Dec)
+Staff modules live               ██████████████████████████████████████▶ (from January payroll)
 Data + testing                   ███████████
 Pilot                                         ███████████
 Training + parallel run                                     ███████████
 Go-live                                                                   ▲ 1 April
 ```
 
-### Build: 11–31 December 2026
+### Build: 11–31 December 2026 (on the existing platform)
 
-| Week                    | What is built                                                                                                                                      |
-| ----------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Week 1** (11–17 Dec)  | Database, sign-in (staff; parents by OTP or email + password; students), roles, setup, Excel import, admissions, student records, fee structures, invoices, printed receipts, online payment (test mode) |
-| **Week 2** (18–24 Dec)  | Student attendance with instant parent alerts, acknowledgement and leave requests; accounts (chart of accounts, vouchers, books, trial balance, P&L, balance sheet), vendor bills and payments, purchase to payment, stock and assets, event budgets, renewals register, payroll |
-| **Week 3** (25–31 Dec)  | Library with barcodes, notices with WhatsApp/SMS, phone app with push reminders, timetable, homework, exams and report cards, trustee dashboard; end-to-end tests on all money paths |
+| Days                       | What is built                                                                                                                                      |
+| -------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **11–12 Dec** (2 days)     | Set up the platform for the school: school account, menus for a school, roles, chart of accounts for a school trust, payroll rules, renewal types, Hindi labels; hide what a school does not need |
+| **14–17 Dec** (4 days)     | New school core: classes, sections, subjects, students, guardians, admissions from the website, fee structures and concessions; fee invoices and printed receipts on the platform's receipts; parent login (OTP or email + password) |
+| **18–21 Dec** (3 days)     | Student attendance in the staff app with instant parent alerts, acknowledgement and leave requests; library catalogue, barcode labels and scan issue/return; event cost tagging; bus routes and parent bus map |
+| **22–23 Dec** (2 days)     | Timetable, homework, exams and report cards; parent screens; trustee dashboard                                                                     |
+| **24–31 Dec**              | Automated tests on fees, receipts, accounts postings, payroll and attendance alerts; fixes; staging copy with demo data for the school           |
 
 On 31 December every module is working on a staging copy with demo data and automated tests, ready for the school to try.
+
+Because staff HR, staff attendance and payroll are already proven in daily use, the school can start
+using them in **January 2027** (staff punching in by phone, January salaries run in the system), well
+before the student side goes live.
 
 ### Test and go-live: January–March 2027
 
 | When                     | What happens                                                                                                                         |
 | ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------ |
-| **January**              | Discovery visits; import real students, parents, staff, fee balances, vendors, book list; the school tests each module and we fix issues |
+| **January**              | Staff HR, geo-tagged staff attendance and payroll go live; discovery visits; import real students, parents, staff, fee balances, vendors, book list; the school tests each module and we fix issues |
 | **January–February**     | Label and barcode every library book; print new ID cards with barcodes; WhatsApp number and templates approved; SMS DLT registration |
 | **February**             | Pilot: two classes, the accounts office, the library and one purchase cycle, using real data                                          |
 | **March**                | Role-wise training; accounts run in parallel with the current books for March; CA checks the trial balance and balance sheet           |
@@ -259,13 +304,16 @@ Testing gets three months on purpose. Wrong fees, receipts or accounts hurt the 
 
 | Risk                                    | Mitigation                                                                                                          |
 | --------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
-| Three-week build is very tight          | Build on the existing website stack; AI-assisted development; scope frozen on 11 December; new requests go after go-live; three months of testing before anything is used for real |
+| The build window is tight               | Most of the back office is reused from a platform already in production; AI-assisted development; scope frozen on 11 December; new requests go after go-live; three months of testing before anything is used for real |
 | Accounts must be correct to the rupee   | Double entry enforced by the database; automated tests on every posting; CA reviews the chart of accounts and signs off the March parallel run |
 | Staff unfamiliar with software          | Simple screens, Hindi labels, training and a named support person                                                   |
 | Dirty or incomplete existing data       | Import tool with checks; school signs off each class, vendor list and opening balance before go-live                |
 | Barcoding every library book takes time | Labels printed in batches by rack; library staff or student volunteers label in January–February                    |
 | Parents without smartphones             | SMS for key alerts; office can record cash payments with printed receipts                                           |
 | Payment disputes                        | Gateway webhooks plus daily automatic reconciliation and an exceptions list                                         |
+| Rights to the platform                  | Licence to use the platform for the school confirmed in writing before the build starts                            |
+| Reused code has few automated tests     | We add tests for every money path (fees, receipts, postings, payroll) before the school uses them                   |
+| Call logs and location on phones        | Only on school-owned phones, only during duty; staff told in writing; Android shows when location is in use         |
 | Children's data privacy (DPDP Act 2023) | Consent at admission, India hosting, role-based access, audit log, backups                                          |
 
 ## 9. Hardware and set-up the school needs
@@ -277,6 +325,7 @@ Testing gets three months on purpose. Wrong fees, receipts or accounts hurt the 
 | Barcode label sheets or a label printer | One label per book copy                       |
 | ID cards with barcode                  | Students and staff                            |
 | A new mobile number                    | The school's WhatsApp Business number          |
+| Android phones for drivers (school-owned) | Bus tracking and call logs                  |
 
 ## 10. Questions for the Trustees
 
@@ -285,7 +334,7 @@ Testing gets three months on purpose. Wrong fees, receipts or accounts hurt the 
 1. How many students and in which classes (Nursery–12?), and how many sections per class?
 2. Board: CBSE (affiliation number)? Streams offered in Classes 11–12?
 3. How many teaching and non-teaching staff?
-4. Is there a hostel, transport fleet (how many buses), canteen, library (how many books)?
+4. Is there a hostel, transport fleet (how many buses, do drivers have school phones?), canteen, library (how many books)?
 
 **How things work today**
 

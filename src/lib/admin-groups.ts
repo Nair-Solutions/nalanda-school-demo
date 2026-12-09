@@ -43,10 +43,10 @@ export const builtInGroups: Group[] = [
   },
   {
     key: "enquiries",
-    label: "Enquiries: emails & WhatsApp chat",
-    hint: "Who gets enquiry emails, and the floating WhatsApp chat button. Enquiries themselves are under Enquiries in the top bar.",
+    label: "Chat assistant, WhatsApp & enquiry emails",
+    hint: "The questions and answers the chat button gives, the WhatsApp number, and who gets enquiry emails. Enquiries themselves are under Enquiries in the top bar.",
     dict: ["whatsappChat"],
-    parts: ["enquiryEmails", "whatsappChat"],
+    parts: ["faqs", "whatsappChat", "enquiryEmails"],
   },
   {
     key: "shared",
@@ -250,7 +250,7 @@ const sectionTitles: Record<string, string> = {
   form: "Enquiry form labels & messages",
   search: "Search",
   mobileBar: "Phone action bar (Call / WhatsApp / Enquire)",
-  whatsappChat: "WhatsApp chat wording",
+  whatsappChat: "Chat button wording",
   documents: "Document list labels",
   pager: "Previous / next page links",
   viewer: "Picture viewer",
@@ -262,7 +262,8 @@ const partTitles: Record<string, string> = {
   school: "Contact details & links",
   footerLinks: "Footer buttons & links",
   enquiryEmails: "Email addresses that receive enquiries",
-  whatsappChat: "Floating WhatsApp chat button",
+  faqs: "Chat questions & answers",
+  whatsappChat: "WhatsApp in the chat",
   heroImage: "Hero picture",
   notices: "Notices",
   facilities: "Facilities list",
@@ -273,8 +274,9 @@ const partTitles: Record<string, string> = {
 const partHints: Record<string, string> = {
   enquiryEmails:
     "Every enquiry from the website forms and the WhatsApp button is emailed to all of these (up to 10). Leave empty to use the address set on the server. Emails only go out once an email service is connected; enquiries are always kept under Enquiries in the top bar.",
+  faqs: "The “Ask a question” button on every page answers from this list. Keywords: other words parents might type (fees, cost, शुल्क…). If nothing matches, the chat asks for name and mobile so the office can call back (saved under Enquiries). Link: optional page, e.g. /admission.",
   whatsappChat:
-    "A round WhatsApp button at the bottom corner of every page. Visitors leave their name and mobile first (saved under Enquiries), then the chat opens on the number below.",
+    "Adds a WhatsApp button inside the chat. Visitors leave name and mobile first (saved under Enquiries), then WhatsApp opens on this number.",
 };
 
 /** Page text grouped as it appears on the page, top to bottom: [panel title, key prefixes, parts]. */

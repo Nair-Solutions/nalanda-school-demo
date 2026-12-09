@@ -80,6 +80,7 @@ const templates: Record<string, () => Json> = {
   mapsPhotoCollections: () => "",
   footerLinks: () => ({ label: bi(), href: "", icon: "arrow-right", style: "crimson" }),
   enquiryEmails: () => "",
+  faqs: () => ({ id: newId(), question: bi(), keywords: "", answer: bi(), href: "" }),
 };
 
 const addLabel: Record<string, string> = {
@@ -92,6 +93,7 @@ const addLabel: Record<string, string> = {
   mapsPhotoCollections: "link",
   footerLinks: "button or link",
   enquiryEmails: "email address",
+  faqs: "question",
 };
 
 const sectionTemplates: Record<string, { label: string; make: () => Json }> = {

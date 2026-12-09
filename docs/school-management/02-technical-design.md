@@ -1,88 +1,95 @@
 # Nalanda School Management System: Technical Design
 
-Companion to [01-roadmap.md](01-roadmap.md). Draft for discussion, revised 10 December 2026 (finance, purchase, events, renewals, payroll and library added; build by 31 December 2026, go-live 1 April 2027).
+Companion to [01-roadmap.md](01-roadmap.md). Draft for discussion, revised 10 December 2026 (built on the existing Vcare platform; finance, purchase, events, renewals, payroll, library, transport and student attendance; build by 31 December 2026, go-live 1 April 2027).
 Audience: the trustees' technical advisers and the N.A.I.R. Solutions development team.
 
 ---
 
 ## 1. Summary
 
-One web application (with an installable phone app) on the same stack as the school website, so the
-website, the website editor and the school management system share sign-in, design and data.
+The school system is built on an **existing production ERP platform** (the Vcare platform:
+`atlas-app` web app and `maalik-os-mobile` Android app), not from scratch. It already runs a Bhilai
+business day to day and covers most of the school's back office. The public website and website editor
+stay as they are on Vercel. The school system is **its own copy** of the platform: a separate private
+repository made from the Vcare repository (working name `nalanda-school-erp`), deployed on its own
+server and database in AWS Mumbai. The school's data never sits on another business's server, and
+platform fixes from the Vcare repository can still be merged in.
 
 | Concern          | Choice                                                                                  |
 | ---------------- | --------------------------------------------------------------------------------------- |
-| App framework    | Next.js (App Router) + React + TypeScript, the stack the website already uses           |
-| Hosting          | Vercel (Mumbai region functions), already hosting the website                           |
-| Database         | PostgreSQL, managed, Mumbai region (Neon or Supabase via the Vercel Marketplace)        |
-| ORM / migrations | Drizzle ORM with versioned SQL migrations                                               |
-| Files            | Vercel Blob, private store (already used by the website editor)                         |
-| Sign-in          | Staff: email + password, 2-step for admins and finance; parents: mobile number + OTP or email + password; students: own login |
-| Background jobs  | Vercel Queues / Workflows for bulk messages, report-card PDFs, payroll runs, reconciliations |
-| Scheduled jobs   | Vercel Schedules (fee, vendor and renewal reminders, teacher reminders, daily reports, backups check) |
-| Payments         | Razorpay (UPI, cards, netbanking) with signed webhooks                                  |
-| Messaging        | WhatsApp Business Cloud API (utility templates) + DLT-registered SMS fallback           |
-| Phone app        | Progressive Web App first (installable on Android and iPhone, Web Push notifications); native app later if needed |
-| Barcodes         | Code 128 labels generated as SVG/PDF; USB scanners act as a keyboard; phone camera scanning in the browser |
-| Printing         | Receipts, vouchers, payslips and labels as print-ready HTML/PDF (A4, A5, 80 mm thermal) |
-| PDFs             | Server-side HTML to PDF for receipts, report cards, certificates                        |
-| Languages        | English and Hindi via typed dictionaries (same pattern as the website)                  |
+| Web app          | The platform's Next.js 15 + React 19 + TypeScript app, with school modules added         |
+| Code             | A separate private repository made from the Vcare repository, with the Vcare repository kept as `upstream` |
+| Hosting          | The platform's AWS set-up, repeated for the school in its own AWS account in Mumbai (ap-south-1): one server, GitHub Actions deploy with health check and rollback |
+| Database         | PostgreSQL, with Prisma schema and versioned migrations (the platform's)                 |
+| Tenancy          | The platform's store-scoped data; in the school's own deployment the school is the store, and a second campus would be a second store |
+| Files            | The platform's private file storage (S3), served only to people allowed to see them      |
+| Sign-in          | Staff: the platform's sign-in, roles, menus and per-user app access; parents: the platform's OTP portal login, extended with email + password; students: own login |
+| Background jobs  | The platform's job and notification pipeline (bulk messages, PDFs, payroll runs)          |
+| Scheduled jobs   | Fee, vendor and renewal reminders, personal reminders, daily reports                       |
+| Payments         | Razorpay (UPI, cards, netbanking) with signed webhooks (new)                             |
+| Messaging        | The platform's channels: WhatsApp Business Cloud API, email (Resend/Brevo), push; DLT SMS fallback (new) |
+| Staff app        | The platform's Expo / React Native Android app: offline queue, push, background location, call-log sync, camera scanner, Hindi |
+| Parent app       | Installable web app (PWA) with Web Push, on the platform's portal (new screens)          |
+| Barcodes         | Code 128 labels as SVG/PDF; USB scanners act as a keyboard; the platform's camera scanner (ZXing) |
+| Printing / PDFs  | The platform's documents: receipts with amount in words, vouchers, payslips; new templates for report cards, certificates and labels |
+| Languages        | English and Hindi (the platform already has Hindi in the web and Android apps)           |
 
 ## 2. Architecture
 
 ```
-                ┌─────────────────────────── Vercel (bom1) ───────────────────────────┐
- Parents ──────▶│  Public website  /en /hi      (static, revalidated on publish)      │
- (phone, PWA)   │  Website editor  /admin       (built, live)                          │
-                │  School system   /app         (staff, teacher, parent, student UIs)  │
- Staff ────────▶│  API             /api/v1/*    (for the phone app and integrations)   │
-                │  Webhooks        /api/webhooks/razorpay, /whatsapp                   │
-                │  Jobs            Queues/Workflows: messages, PDFs, reconciliation    │
-                └──────┬───────────────────┬───────────────────┬──────────────────────┘
-                       │                   │                   │
-               ┌───────▼──────┐    ┌───────▼───────┐   ┌───────▼────────────────────┐
-               │ PostgreSQL   │    │ Vercel Blob   │   │ Razorpay · WhatsApp · SMS  │
-               │ (Mumbai,     │    │ (private:     │   │ GPS provider · Tally export│
-               │ daily + PITR │    │ documents,    │   └────────────────────────────┘
-               │ backups)     │    │ photos, PDFs) │
-               └──────────────┘    └───────────────┘
+ Parents --> Vercel (Mumbai)                       AWS ap-south-1 (Mumbai)
+ (phone)     ┌──────────────────────────┐          ┌──────────────────────────────────────┐
+             │ Public website  /en /hi  │ enquiry  │ School system (platform web app)     │
+             │ Website editor  /admin   │──────--> │  office, accounts, HR, purchase,     │
+             └──────────────────────────┘          │  library, transport, dashboards      │
+                                                   │  parent portal (PWA)  /portal        │
+ Staff, teachers, drivers -> Android staff app --> │  API for the staff app               │
+ (location, calls, scans)                          │  webhooks: Razorpay, WhatsApp        │
+                                                   │  jobs: messages, PDFs, payroll       │
+                                                   └──────┬───────────────┬───────────────┘
+                                                          │               │
+                                                 ┌────────▼─────┐ ┌───────▼──────────────────┐
+                                                 │ PostgreSQL   │ │ S3 files · WhatsApp ·    │
+                                                 │ (backups)    │ │ email · SMS · Razorpay   │
+                                                 └──────────────┘ └──────────────────────────┘
 ```
 
-**One codebase, clear modules.** A modular monolith: each module (admissions, fees, attendance…) has
-its own folder, tables and server functions, and modules talk through small typed interfaces, not each
-other's tables. This keeps one deployment and one database (cheap, simple for a single school) while
-allowing a module to be split out later.
+**One platform, school modules added.** The platform is a modular monolith: one deployment, one
+database. School modules are added as new folders, tables and screens beside the existing ones, using
+the platform's permission map, audit log, numbering and notifications. Platform modules a school does
+not need (sales leads, service complaints, manufacturing, online shop) stay in the code and are hidden
+through the platform's per-store menus and app access, not deleted, so platform updates still apply.
 
-```
-src/
-  app/(site)/[locale]/…        public website (exists)
-  app/admin/…                  website editor (exists)
-  app/app/…                    school system screens, by role
-  app/api/v1/…                 JSON API for the phone app
-  modules/
-    core/        users, roles, academic years, classes, sections, audit log
-    admissions/  enquiries, applications, admissions
-    students/    student records, guardians, documents, certificates
-    fees/        heads, structures, invoices, payments, receipts, concessions
-    attendance/  student attendance (own permission), parent acknowledgements, student leave requests
-                 (staff attendance lives in hr/)
-    comms/       notices, message templates, deliveries
-    academics/   subjects, timetable, homework, study material
-    exams/       exams, marks, grading, report cards
-    accounts/    chart of accounts, vouchers, ledgers, books, P&L, balance sheet, budgets
-    purchase/    vendors, requests, quotations, purchase orders, goods received, vendor bills/payments
-    inventory/   stock items, store sales, asset register
-    events/      event budgets, income and spend per event
-    reminders/   renewals register, teacher and system reminders, push subscriptions
-    hr/          staff, leave, salary structures, payroll
-    library/     books, copies (barcodes), loans, fines
-    transport/   routes, stops, vehicles, tracking (after go-live)
-  db/            Drizzle schema + migrations
-```
+### 2.1 Reuse map
+
+| School need                          | Platform module and tables (examples)                                                       | Status  |
+| ------------------------------------ | ------------------------------------------------------------------------------------------- | ------- |
+| Users, roles, permissions, menus     | `User`, `Role`, `Permission`, `Membership`, `RoleMenuConfig`, `RoleAppAccess`               | Reused  |
+| Audit, numbering, financial years    | `AuditEvent`, `ActivityLog`, `DocumentSequence`, `FinancialYear`, `AccountingPeriod`         | Reused  |
+| Approvals                            | `ApprovalChain`, `ApprovalRule`, `ApprovalRequest`                                           | Reused  |
+| Accounts, P&L, balance sheet, bank   | `Account`, `JournalEntry`, `JournalLine`, `BankAccount`, `BankTransaction`, reports `profit-loss`, `balance-sheet`, `gst` | Reused  |
+| Purchase to payment                  | `PurchaseOrder`, `GoodsReceiptNote`, `PurchaseBill`, `SupplierPayment`, `PurchaseReturn`      | Reused  |
+| Stock and assets                     | `Warehouse`, `Product`, `StockMovement`, `StockUnit`, `Asset`, `AssetRequest`                 | Reused  |
+| Renewals                             | `PolicyRenewal`, `PolicyRenewalPayment` (reminder offsets, escalation)                        | Reused  |
+| Reminders and notifications          | `PersonalReminder`, `Notification`, `NotificationDelivery`, `PushToken`, `MessagingChannel`   | Reused  |
+| Staff HR                             | `EmployeeProfile`, `Department`, `JobOpening`, `Candidate`, `DisciplinaryAction`, `Resignation` | Reused  |
+| Staff attendance, geo-tagged         | `AttendanceZone`, `AttendancePunch`, `AttendancePhoto`, `AttendanceDay`, `EmployeeShift`, `AttendanceDevice` | Reused  |
+| Leave                                | `LeaveType`, `LeaveAllocation`, `LeaveRequest`, `CompOffEntry`, `Holiday`                     | Reused  |
+| Payroll and advances                 | `SalaryContract`, `SalaryComponent`, `PayrollRun`, `Payslip`, `StaffLoan`, `ReimbursementClaim`, `IncomeTaxDeclaration` (PF, ESIC, PT, TDS) | Reused  |
+| Fee invoices and receipts            | `Invoice`, `Receipt`, `ReceiptAllocation`, `CreditNote`, `Refund`; payer = guardian `Party`   | Adapted |
+| Parent login                         | `PartyLoginSession`, `PartyRefreshToken`, `OtpCode`, portal pages                             | Adapted |
+| Bus tracking, driver call logs       | Staff app background tracking, `AttendanceSession`/`AttendanceEvent`, `CallLog`, `CallSyncDevice` | Adapted |
+| Library scanning                     | ZXing web scanner, staff app `Scanner`                                                        | Adapted |
+| Event costs                          | `Project` as the event; journal lines and purchases tagged to it                              | Adapted |
+| Classes, students, admissions, fees, student attendance, exams, homework, timetable, library loans, routes | new tables below (`student`, `enrolment`, `fee_structure`, `attendance_mark`, `loan`, `route`…) | New     |
+
+The data model in section 3 describes the school concepts. Where a concept already exists in the
+platform (accounts, vouchers, vendors, payroll, renewals, reminders), the platform's table is used and
+the section-3 name is only the plain-English label for it.
 
 ## 3. Data model (core)
 
-Every table carries `id` (UUID), `school_id` (ready for more campuses), `created_at`, `updated_at`,
+New school tables follow the platform's conventions: `id`, `storeId` (the school; ready for more campuses), `created_at`, `updated_at`,
 `created_by`. Money is stored as integer **paise**, never floating point.
 
 ```
@@ -173,9 +180,9 @@ that limits rows. PostgreSQL row-level security is a second line of defence for 
 Student attendance is its own module with its own permission (`attendance.mark`, `attendance.correct`,
 `attendance.view`), separate from academics and from staff attendance.
 
-1. The teacher opens the class at 9 am: everyone is present by default, students on approved leave are
+1. The teacher opens the class in the Android staff app at 9 am: everyone is present by default, students on approved leave are
    already shown "On leave", tap the absentees, save.
-2. Works on a weak connection: saved on the phone and sent when back online.
+2. Works on a weak connection: saved on the phone and sent when back online (the staff app's offline queue).
 3. On save, an event per absent student goes on a queue. The worker sends a Web Push notification to
    every guardian's parent app at once and, if the section has WhatsApp absence alerts turned on, a
    WhatsApp utility template (SMS if WhatsApp fails). Sending is idempotent: correcting a mark does not
@@ -224,8 +231,24 @@ voucher lines at any time, for any date range; month and year close lock the per
 
 **Renewals and reminders**
 A daily Schedule finds renewals and vendor bills coming due and reminders set by staff, and sends them
-by Web Push, WhatsApp or email. Teachers create reminders in the app (date, time, note, repeat);
-the phone shows the notification even when the app is closed.
+by push to the staff app (staff), Web Push to the parent app (parents), WhatsApp or email. Teachers
+create reminders in the staff app (the platform's personal reminders: date, time, note, repeat); the
+phone shows the notification even when the app is closed.
+
+**Bus tracking and driver call logs**
+
+1. A driver starts duty in the staff app; the start is a geo-tagged punch, as for any staff member.
+2. During duty the app's background task keeps a point every 2 minutes while moving and every 10 while
+   still, holds points on the phone in dead zones, flags mocked locations, and sends them in batches.
+3. The server matches the bus to its route; parents of children on that route see the bus on a map, and
+   a notification goes out when it is within a set distance of their stop.
+4. On school-owned phones the app also syncs the call log (number, direction, duration, time) for the
+   office; nothing is tracked outside duty hours.
+
+**Staff attendance (geo-tagged)**
+The platform's punches: a punch from the staff app is accepted inside the school's attendance zone
+(centre and radius), with a selfie; biometric devices can post to the same records. Shifts, late and
+early, automatic absent and overtime feed the payroll run.
 
 **Library issue and return**
 
@@ -246,23 +269,25 @@ and the first invoice. No re-typing.
 | Razorpay (or similar)       | UPI/cards/netbanking, settlements | Webhook signature check; settlement reconciliation; refunds via API |
 | WhatsApp Business Cloud API | Notices, fee reminders, alerts    | Pre-approved utility templates; opt-in recorded at admission        |
 | SMS gateway                 | Fallback, absence alerts and OTP  | TRAI DLT registration of sender ID and templates required           |
-| GPS provider                | Bus location                      | Device on each bus or driver phone app; location shown to parents   |
-| Tally                       | Accounts export                   | Voucher export for the CA, if the CA keeps using Tally              |
+| Driver phones (staff app)   | Bus location, call logs           | School-owned Android phones; the staff app is installed as an APK (call-log access is not allowed for Play Store apps that are not diallers) |
+| Tally                       | Accounts export                   | New, only if the CA keeps using Tally; Excel export first          |
 | Bank                        | Salary and vendor payments        | Bank's bulk-payment file format; bank statement import for reconciliation |
-| Web Push                    | Phone reminders                   | Standard browser push (VAPID); works on Android and installed iPhone apps |
+| Expo push / Web Push        | Reminders and alerts              | Expo push for the staff app (platform); Web Push (VAPID) for the parent PWA (new) |
 | Barcode scanner / printer   | Library, store                    | USB scanners need no driver; labels printed on sheets or a label printer |
 | UDISE+ / CBSE               | Government and board data         | Export in the required formats; APAAR/PEN IDs stored per student    |
-| Website (this repo)         | Enquiries, notices, disclosures   | Shared database; disclosure page fed from live figures              |
+| Website (this repo)         | Enquiries, notices, disclosures   | The website posts enquiries to the platform's API; disclosure page fed from live figures |
 
 ## 7. Security and privacy
 
 - **DPDP Act 2023:** students are children, so we record verifiable parental consent at admission, keep
   only the data we need, let parents see and correct their child's data, and follow retention rules.
-- **Hosting in India:** database and functions in the Mumbai region; daily backups plus point-in-time recovery.
+- **Hosting in India:** the platform's server, database and files in AWS Mumbai; daily backups to S3, restore tested every term.
 - **Parent sign-in:** mobile OTP (rate-limited, 5-minute expiry) or email + password (hashed with a
   slow hash, reset by OTP or email link); the mobile or email must match a guardian on the child's record.
 - **Access:** role and scope checks on every request; 2-step sign-in for admins and accountants;
   sessions expire; accounts are disabled the moment staff leave.
+- **Location and call logs:** only on school-owned phones, only during duty, with Android's own
+  "using your location" notice showing; staff consent in writing; drivers' data kept for a set period.
 - **Audit log:** every change to money, marks, attendance and records keeps who, when, before and after.
 - **Files:** private storage; documents are served only to people allowed to see them.
 - **Application security:** input validation at every boundary (Zod), parameterised queries (ORM),
@@ -285,15 +310,20 @@ and the first invoice. No re-typing.
 
 ## 9. Engineering practice
 
-- **Environments:** development, preview (every pull request), production. Separate databases and
-  storage per environment (already done for the website editor's storage).
+- **Environments:** development, a staging server (the platform's `aws-test` set-up) and production,
+  each with its own database and storage.
+- **Working with the platform:** school modules live in their own folders and migrations; changes to
+  shared platform code are kept small and reviewed so platform fixes can still be merged in.
 - **Quality gates in CI:** lint, type check, unit tests, end-to-end tests (Playwright) and accessibility
   checks on every pull request; nothing merges with failures.
 - **Tests that matter most:** fee calculations, concessions, receipt numbering, payment webhooks,
   vouchers always balancing, P&L and balance sheet against a worked example from the CA, payroll
   deductions, permissions (a parent can never read another child), report-card grading, library loans,
   absence alerts sent exactly once and never for a child on approved leave.
-- **Migrations:** forward-only SQL migrations reviewed in pull requests; seed data for demos.
+- **Tests on reused code:** the platform has very few automated tests today, so before the school uses
+  them we add tests for the reused money paths (receipts, journal postings, P&L and balance sheet,
+  payroll deductions, supplier payments) as well as for the new school modules.
+- **Migrations:** the platform's Prisma migrations, forward only, reviewed in pull requests; seed data for demos.
 - **Monitoring:** error tracking, uptime checks, alerts on failed payments or failed message batches.
 - **Documentation:** ADRs for decisions, a user guide per role in English and Hindi.
 
@@ -309,27 +339,29 @@ and the first invoice. No re-typing.
 
 | Item                      | Approx. monthly cost                           |
 | ------------------------- | ---------------------------------------------- |
-| Vercel Pro (hosting)      | about US$20 per developer seat + usage         |
-| PostgreSQL (managed)      | about US$20–70 depending on size and backups   |
-| File storage (Blob)       | a few US$ for documents and photos             |
+| AWS server + database (Mumbai) | about US$40–100 depending on size, plus S3 backups |
+| File storage (S3)         | a few US$ for documents, photos and selfies    |
+| Website (Vercel, existing) | unchanged                                      |
 | WhatsApp utility messages | per message, roughly ₹0.12–0.15 (Meta pricing) |
 | SMS (DLT)                 | roughly ₹0.15–0.25 per SMS                     |
 | Payment gateway           | about 2% on cards; UPI often lower; confirm    |
-| GPS tracking              | per device per month, if used (after go-live)  |
+| Driver phones             | one-time, one basic Android phone per bus (no GPS subscription needed) |
 | Barcode labels and scanner | one-time: scanner about ₹1,500–3,000 each; labels a few rupees per sheet |
 
 All figures are indicative and change with provider pricing; we will confirm them in the proposal.
 
 ## 12. What already exists and how it fits
 
-The website and website editor in this repository are Phase 0:
+**The Vcare platform** (`atlas-app` web app, about 223,000 lines and about 280 tables; `maalik-os-mobile`
+Android app, about 14,000 lines) supplies the back office, the staff app and the hosting set-up, as in
+the reuse map in section 2.1.
+
+**The website and website editor in this repository** are Phase 0 and stay on Vercel:
 
 - `src/app/admin`: the editor (sign-in, roles, page-wise English/Hindi editing, uploads, custom pages,
   draft/preview/publish, version history). See [../website-editor.md](../website-editor.md).
-- `src/lib/cms.ts`: content stored in a private Vercel Blob store. When the school system's PostgreSQL
-  database arrives, editor accounts move into the shared users table and content can move into
-  PostgreSQL too, so one sign-in covers the website editor and the school system.
-- `src/app/api/enquiry`: website enquiries, which become the admissions module's input.
+- `src/lib/cms.ts`: content stored in a private Vercel Blob store; this stays as it is.
+- `src/app/api/enquiry`: website enquiries, which are also posted to the platform's admissions module.
 
 ## 13. Decisions to take with the school
 
@@ -341,3 +373,5 @@ The website and website editor in this repository are Phase 0:
 6. Chart of accounts and opening balances, agreed with the school's CA.
 7. Purchase approval limits and who approves vendor payments.
 8. Library loan rules (books per student, loan days, fine per day).
+9. School-owned phones for drivers, and staff consent for location and call logs during duty.
+10. Written confirmation of the licence to use the Vcare platform for the school (N.A.I.R. Solutions to settle before the build starts).

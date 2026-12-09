@@ -40,12 +40,15 @@ export async function deliverEnquiry(
   locale: string,
   /** Recipients chosen in the website editor; falls back to ENQUIRY_TO_EMAIL. */
   recipients: string[] = [],
-  source: "form" | "whatsapp" = "form",
+  source: "form" | "whatsapp" | "chat" = "form",
 ): Promise<DeliveryResult> {
   const receivedAt = new Date();
   const text =
-    (source === "whatsapp" ? "Came from the WhatsApp chat button.\n\n" : "") +
-    formatEnquiryText(data, locale, receivedAt);
+    {
+      whatsapp: "Came from the WhatsApp button in the chat.\n\n",
+      chat: "Asked for a call back in the website chat.\n\n",
+      form: "",
+    }[source] + formatEnquiryText(data, locale, receivedAt);
 
   const {
     RESEND_API_KEY,
@@ -70,7 +73,7 @@ export async function deliverEnquiry(
         from: ENQUIRY_FROM_EMAIL,
         to,
         subject:
-          `${source === "whatsapp" ? "WhatsApp chat" : "Website enquiry"}: ${topicLabels[data.topic]} – ${data.parentName}`.slice(
+          `${{ whatsapp: "WhatsApp chat", chat: "Chat call-back", form: "Website enquiry" }[source]}: ${topicLabels[data.topic]} – ${data.parentName}`.slice(
             0,
             150,
           ),

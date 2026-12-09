@@ -10,7 +10,7 @@ import { getContent } from "@/lib/cms";
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { MobileActionBar } from "@/components/layout/MobileActionBar";
-import { WhatsAppChat } from "@/components/forms/WhatsAppChat";
+import { ChatWidget } from "@/components/forms/ChatWidget";
 import { SearchDialog } from "@/components/navigation/SearchDialog";
 import { buildSearchIndex } from "@/lib/search-index";
 
@@ -38,6 +38,8 @@ export const viewport: Viewport = {
 export default async function LocaleLayout({ children, params }: LayoutProps<"/[locale]">) {
   const { locale, dict } = await resolveLocale(params);
   const content = await getContent();
+  const waDigits = content.whatsappChat.number.replace(/\D/g, "");
+  const whatsapp = content.whatsappChat.enabled && waDigits.length >= 10 ? waDigits : null;
   const { school } = content;
   const preview = (await draftMode()).isEnabled;
   const extraPages = content.pages.map((p) => ({
@@ -105,14 +107,19 @@ export default async function LocaleLayout({ children, params }: LayoutProps<"/[
             .filter((l) => l.href && (l.label[locale] || l.label.en))
             .map((l) => ({ ...l, label: l.label[locale] || l.label.en }))}
         />
-        {content.whatsappChat.enabled &&
-          /\d{10}/.test(content.whatsappChat.number.replace(/\D/g, "")) && (
-            <WhatsAppChat
-              number={content.whatsappChat.number}
-              locale={locale}
-              t={dict.whatsappChat}
-            />
-          )}
+        {(content.faqs.length > 0 || whatsapp) && (
+          <ChatWidget
+            faqs={content.faqs.map((f) => ({
+              question: f.question[locale] || f.question.en,
+              keywords: f.keywords,
+              answer: f.answer[locale] || f.answer.en,
+              href: f.href,
+            }))}
+            whatsapp={whatsapp}
+            locale={locale}
+            t={dict.whatsappChat}
+          />
+        )}
         <MobileActionBar
           locale={locale}
           t={dict.mobileBar}

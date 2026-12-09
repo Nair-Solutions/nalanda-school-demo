@@ -66,8 +66,12 @@ export default async function EnquiriesPage({ searchParams }: PageProps<"/admin/
                   <p className="text-navy-900 text-lg font-bold">{lead.parentName}</p>
                   <p className="text-muted text-sm">
                     {when(lead.receivedAt)} ·{" "}
-                    {lead.source === "whatsapp" ? "WhatsApp chat button" : "Enquiry form"} · topic:{" "}
-                    {lead.topic} · {lead.locale === "hi" ? "Hindi" : "English"} site
+                    {
+                      { whatsapp: "WhatsApp button", chat: "Website chat", form: "Enquiry form" }[
+                        lead.source
+                      ]
+                    }{" "}
+                    · topic: {lead.topic} · {lead.locale === "hi" ? "Hindi" : "English"} site
                   </p>
                 </div>
                 <div className="flex flex-wrap gap-2">
