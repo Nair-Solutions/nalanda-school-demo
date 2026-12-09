@@ -1,15 +1,17 @@
 import { MapPin, Phone } from "lucide-react";
 import { resolveLocale } from "@/lib/page";
 import { metadataFor } from "@/lib/metadata";
-import { school } from "@/content/school";
+import { getContent } from "@/lib/cms";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { EnquiryForm } from "@/components/forms/EnquiryForm";
+import { PageSections } from "@/components/sections/PageSections";
 
 export const generateMetadata = metadataFor("contact", "contact");
 
 export default async function ContactPage({ params }: PageProps<"/[locale]/contact">) {
   const { locale, dict } = await resolveLocale(params);
   const t = dict.contact;
+  const { school } = await getContent();
   const hasDetails = Boolean(school.phone || school.email);
 
   return (
@@ -22,7 +24,7 @@ export default async function ContactPage({ params }: PageProps<"/[locale]/conta
               <MapPin aria-hidden="true" className="text-crimson-800" size={22} />
               {t.locationHeading}
             </h2>
-            <p className="text-body mt-2">{school.postalAddress ?? dict.school.place}</p>
+            <p className="text-body mt-2">{school.postalAddress || dict.school.place}</p>
           </section>
           <section aria-labelledby="contact-details" className="rounded-2xl bg-white p-6">
             <h2 id="contact-details" className="text-title text-navy-900 flex items-center gap-2">
@@ -68,6 +70,7 @@ export default async function ContactPage({ params }: PageProps<"/[locale]/conta
           </div>
         </section>
       </div>
+      <PageSections slug="contact" locale={locale} dict={dict} />
     </>
   );
 }

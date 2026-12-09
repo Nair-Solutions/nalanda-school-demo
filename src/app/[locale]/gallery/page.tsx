@@ -1,18 +1,22 @@
 import { Images } from "lucide-react";
 import { resolveLocale } from "@/lib/page";
 import { metadataFor } from "@/lib/metadata";
-import { mapsPhotoCollections } from "@/content/school";
-import { galleryItems, hasSchoolPhotos } from "@/content/gallery";
+import { getContent } from "@/lib/cms";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { PendingNotice } from "@/components/ui/PendingNotice";
 import { ExternalLink } from "@/components/ui/ExternalLink";
 import { GalleryViewer } from "@/components/gallery/GalleryViewer";
+import { PageSections } from "@/components/sections/PageSections";
 
 export const generateMetadata = metadataFor("gallery", "gallery");
 
 export default async function GalleryPage({ params }: PageProps<"/[locale]/gallery">) {
   const { locale, dict } = await resolveLocale(params);
   const t = dict.gallery;
+  const content = await getContent();
+  const galleryItems = content.gallery.filter((item) => item.src);
+  const hasSchoolPhotos = galleryItems.some((item) => item.category !== "achievements");
+  const { mapsPhotoCollections } = content.school;
   return (
     <>
       <PageHeader locale={locale} dict={dict} slug="gallery" title={t.title} lead={t.lead} />
@@ -54,6 +58,7 @@ export default async function GalleryPage({ params }: PageProps<"/[locale]/galle
           </ul>
         </section>
       </div>
+      <PageSections slug="gallery" locale={locale} dict={dict} />
     </>
   );
 }

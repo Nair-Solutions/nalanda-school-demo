@@ -3,7 +3,7 @@ import { ArrowRight } from "lucide-react";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/get-dictionary";
 import { pageNavKey, pagePath, rulesMenu, type PageSlug } from "@/content/routes";
-import { documentsFor } from "@/content/documents";
+import { getContent } from "@/lib/cms";
 
 const descriptionKey = {
   guidelines: "guidelinesDesc",
@@ -22,14 +22,15 @@ interface Props {
 }
 
 /** The Rules & Regulations pages as a plain, large-type list with honest availability. */
-export function ResourceList({ locale, dict, headingLevel = 3, exclude }: Props) {
+export async function ResourceList({ locale, dict, headingLevel = 3, exclude }: Props) {
+  const { documents } = await getContent();
   const Heading = headingLevel === 2 ? "h2" : "h3";
   return (
     <ul className="grid gap-2 md:grid-cols-2" data-testid="resource-list">
       {rulesMenu
         .filter((slug) => slug !== exclude)
         .map((slug) => {
-          const available = documentsFor(slug).some((doc) => doc.file);
+          const available = documents.some((doc) => doc.page === slug && doc.file);
           return (
             <li key={slug}>
               <Link

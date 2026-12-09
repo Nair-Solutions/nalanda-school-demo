@@ -1,10 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { buildSearchIndex } from "@/lib/search-index";
+import { seedContent } from "@/content/site-content";
 import { searchEntries } from "@/lib/search";
 
 describe("site search", () => {
-  const en = buildSearchIndex("en");
-  const hi = buildSearchIndex("hi");
+  const en = buildSearchIndex("en", seedContent);
+  const hi = buildSearchIndex("hi", seedContent);
 
   it("indexes every page in each language with locale links", () => {
     expect(en.filter((e) => e.kind === "page")).toHaveLength(15);

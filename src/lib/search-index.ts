@@ -1,7 +1,7 @@
 import { locales, type Locale } from "@/i18n/config";
-import { getDictionary, type Dictionary } from "@/i18n/get-dictionary";
+import type { Dictionary } from "@/i18n/get-dictionary";
 import { pageNavKey, pagePath, pageSlugs, type PageSlug } from "@/content/routes";
-import { documents } from "@/content/documents";
+import type { SiteContent } from "@/content/site-content";
 import type { SearchEntry } from "./search";
 
 const sectionFor = {
@@ -29,9 +29,9 @@ function describe(dict: Dictionary, slug: PageSlug): string {
 }
 
 /** Everything a visitor can search for, in the given language. Built at render time on the server. */
-export function buildSearchIndex(locale: Locale): SearchEntry[] {
-  const dict = getDictionary(locale);
-  const all = locales.map(getDictionary);
+export function buildSearchIndex(locale: Locale, content: SiteContent): SearchEntry[] {
+  const dict = content.dict[locale];
+  const all = locales.map((l) => content.dict[l]);
   const pages: SearchEntry[] = pageSlugs.map((slug) => {
     const title = dict.nav[pageNavKey[slug]];
     const description = describe(dict, slug);
@@ -45,16 +45,31 @@ export function buildSearchIndex(locale: Locale): SearchEntry[] {
       .toLowerCase();
     return { title, description, href: pagePath(locale, slug), kind: "page", haystack, titles };
   });
-  const docs: SearchEntry[] = documents
+  const label = (d: Dictionary, page: string) =>
+    page in pageNavKey ? d.nav[pageNavKey[page as PageSlug]] : "";
+  const docs: SearchEntry[] = content.documents
     .filter((doc) => doc.file)
     .map((doc) => ({
       title: doc.title,
-      description: dict.nav[pageNavKey[doc.page]],
-      href: doc.file!,
+      description: label(dict, doc.page),
+      href: doc.file,
       kind: "document",
-      haystack:
-        `${doc.title} ${all.map((d) => d.nav[pageNavKey[doc.page]]).join(" ")}`.toLowerCase(),
+      haystack: `${doc.title} ${all.map((d) => label(d, doc.page)).join(" ")}`.toLowerCase(),
       titles: doc.title.toLowerCase(),
     }));
-  return [...docs, ...pages];
+  const custom: SearchEntry[] = content.pages.map((page) => ({
+    title: page.title[locale],
+    description: page.lead[locale],
+    href: pagePath(locale, page.slug),
+    kind: "page",
+    haystack: locales
+      .map((l) => `${page.title[l]} ${page.lead[l]}`)
+      .join(" ")
+      .toLowerCase(),
+    titles: locales
+      .map((l) => page.title[l])
+      .join(" ")
+      .toLowerCase(),
+  }));
+  return [...docs, ...pages, ...custom];
 }

@@ -19,7 +19,16 @@ const familyLinks = ["admission", "contact", "privacy"] as const satisfies reado
 const groupHeading = "font-sans text-base font-bold text-gold-400";
 
 /** A designed close: the links, then the school's name at full width. */
-export function SiteFooter({ locale, dict }: { locale: Locale; dict: Dictionary }) {
+export function SiteFooter({
+  locale,
+  dict,
+  extra = [],
+}: {
+  locale: Locale;
+  dict: Dictionary;
+  /** Pages added in the website editor. */
+  extra?: { slug: string; label: string }[];
+}) {
   const link = (slug: PageSlug) => (
     <li key={slug || "home"}>
       <Link
@@ -60,7 +69,19 @@ export function SiteFooter({ locale, dict }: { locale: Locale; dict: Dictionary 
           <h2 id="footer-explore" className={groupHeading}>
             {dict.footer.exploreHeading}
           </h2>
-          <ul className="mt-4 text-base">{exploreLinks.map(link)}</ul>
+          <ul className="mt-4 text-base">
+            {exploreLinks.map(link)}
+            {extra.map((page) => (
+              <li key={page.slug}>
+                <Link
+                  href={pagePath(locale, page.slug)}
+                  className="inline-block py-1.5 text-white/85 hover:text-white hover:underline"
+                >
+                  {page.label}
+                </Link>
+              </li>
+            ))}
+          </ul>
         </nav>
 
         <nav aria-labelledby="footer-rules">

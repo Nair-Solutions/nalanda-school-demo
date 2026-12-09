@@ -1,5 +1,5 @@
 import { Medal } from "lucide-react";
-import { judoResults2026, type MedalResult } from "@/content/achievements";
+import type { JudoResult, MedalResult } from "@/content/achievements";
 import { format, type Dictionary } from "@/i18n/get-dictionary";
 
 const medalColour: Record<MedalResult, string> = {
@@ -12,7 +12,13 @@ const medalColour: Record<MedalResult, string> = {
  * Text version of the poster, so results are readable by screen readers and
  * search engines. A table from 640px; stacked rows on phones.
  */
-export function ResultsTable({ dict }: { dict: Dictionary }) {
+export function ResultsTable({
+  dict,
+  results: judoResults2026,
+}: {
+  dict: Dictionary;
+  results: JudoResult[];
+}) {
   const t = dict.achievementsData;
   const category = (age: number, kg: number) => `${format(t.under, { age })} (−${kg} kg)`;
   return (

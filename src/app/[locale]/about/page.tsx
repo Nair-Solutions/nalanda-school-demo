@@ -6,6 +6,7 @@ import { metadataFor } from "@/lib/metadata";
 import { pageNavKey, pagePath, type PageSlug } from "@/content/routes";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { PendingNotice } from "@/components/ui/PendingNotice";
+import { PageSections } from "@/components/sections/PageSections";
 
 export const generateMetadata = metadataFor("about", "about");
 
@@ -100,6 +101,7 @@ export default async function AboutPage({ params }: PageProps<"/[locale]/about">
           </div>
         </div>
       </section>
+      <PageSections slug="about" locale={locale} dict={dict} />
     </>
   );
 }

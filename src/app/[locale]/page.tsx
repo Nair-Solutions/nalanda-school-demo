@@ -7,16 +7,14 @@ import { pageMetadata } from "@/lib/metadata";
 import { format } from "@/i18n/get-dictionary";
 import { htmlLang } from "@/i18n/config";
 import { pagePath } from "@/content/routes";
-import { judoResults2026 } from "@/content/achievements";
-import { mapsPhotoCollections } from "@/content/school";
-import { heroImage } from "@/content/hero";
-import { notices } from "@/content/notices";
+import { getContent } from "@/lib/cms";
 import { ButtonLink } from "@/components/ui/ButtonLink";
 import { ExternalLink } from "@/components/ui/ExternalLink";
 import { ResourceList } from "@/components/ui/ResourceList";
 import { RevealObserver } from "@/components/ui/RevealObserver";
 import { PosterViewer } from "@/components/achievements/PosterViewer";
 import { CallbackForm } from "@/components/forms/CallbackForm";
+import { PageSections } from "@/components/sections/PageSections";
 
 export async function generateMetadata({ params }: PageProps<"/[locale]">): Promise<Metadata> {
   const { locale, dict } = await resolveLocale(params);
@@ -32,6 +30,11 @@ const medalTone = {
 export default async function HomePage({ params }: PageProps<"/[locale]">) {
   const { locale, dict } = await resolveLocale(params);
   const t = dict.home;
+  const content = await getContent();
+  const heroImage = content.heroImage.src ? content.heroImage : null;
+  const { notices } = content;
+  const judoResults2026 = content.achievements.results;
+  const { mapsPhotoCollections } = content.school;
   // "Nalanda" at display size, the rest of the official name beneath it (as on the logo).
   const [nameFirst = "", ...rest] = dict.school.name.split(" ");
   const nameRest = rest.join(" ");
@@ -78,7 +81,7 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
               </div>
               <figcaption className="text-muted mt-3 text-sm">
                 {heroImage.caption?.[locale]}
-                {heroImage.credit && (
+                {heroImage.credit.text && (
                   <>
                     {" · "}
                     <a
@@ -242,6 +245,7 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
             </ButtonLink>
           </div>
           <PosterViewer
+            poster={content.achievements.poster}
             sizes="(min-width: 1024px) 440px, (min-width: 640px) 560px, 92vw"
             className="mx-auto w-full max-w-[560px] lg:max-w-none"
             labels={{ ...dict.poster, newTab: dict.common.opensInNewTab }}
@@ -279,6 +283,7 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
       </section>
 
       <RevealObserver />
+      <PageSections slug="" locale={locale} dict={dict} />
     </>
   );
 }

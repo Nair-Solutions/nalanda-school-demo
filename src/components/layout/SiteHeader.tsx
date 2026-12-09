@@ -18,6 +18,8 @@ interface Props {
   header: Dictionary["header"];
   nav: Dictionary["nav"];
   searchLabel: string;
+  /** Pages added in the website editor with "show in menu" ticked. */
+  extra?: { slug: string; label: string }[];
 }
 
 const desktopBefore = [
@@ -37,16 +39,19 @@ const mobileTop = [
 ] as const satisfies readonly PageSlug[];
 const mobileBottom = ["achievements", "gallery", "contact"] as const satisfies readonly PageSlug[];
 
-export function SiteHeader({ locale, header, nav, searchLabel }: Props) {
+export function SiteHeader({ locale, header, nav, searchLabel, extra = [] }: Props) {
   const pathname = usePathname() ?? `/${locale}`;
   const [menuOpen, setMenuOpen] = useState(false);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
 
-  const isCurrent = (slug: PageSlug) => pathname === pagePath(locale, slug);
+  const isCurrent = (slug: string) => pathname === pagePath(locale, slug);
   const rulesActive =
     isCurrent("rules-and-regulations") || rulesMenu.some((slug) => isCurrent(slug));
-  const label = (slug: PageSlug) => nav[pageNavKey[slug]];
+  const label = (slug: string) =>
+    slug in pageNavKey
+      ? nav[pageNavKey[slug as PageSlug]]
+      : (extra.find((p) => p.slug === slug)?.label ?? slug);
 
   // Close the menu after navigation.
   const [lastPath, setLastPath] = useState(pathname);
@@ -73,7 +78,7 @@ export function SiteHeader({ locale, header, nav, searchLabel }: Props) {
     };
   }, [menuOpen]);
 
-  const desktopLink = (slug: PageSlug) => (
+  const desktopLink = (slug: string) => (
     <li key={slug || "home"}>
       <Link
         href={pagePath(locale, slug)}
@@ -87,7 +92,7 @@ export function SiteHeader({ locale, header, nav, searchLabel }: Props) {
     </li>
   );
 
-  const sheetLink = (slug: PageSlug, nested = false) => (
+  const sheetLink = (slug: string, nested = false) => (
     <li key={slug || "home"}>
       <Link
         href={pagePath(locale, slug)}
@@ -228,6 +233,7 @@ export function SiteHeader({ locale, header, nav, searchLabel }: Props) {
                 </ul>
               </li>
               {mobileBottom.map((slug) => sheetLink(slug))}
+              {extra.map((p) => sheetLink(p.slug))}
             </ul>
             <div className="mt-4 flex flex-wrap items-center gap-3 pt-4">
               <Link href={pagePath(locale, "admission")} className={buttonClasses("primary")}>
@@ -261,6 +267,7 @@ export function SiteHeader({ locale, header, nav, searchLabel }: Props) {
             />
           </li>
           {desktopAfter.map(desktopLink)}
+          {extra.map((p) => desktopLink(p.slug))}
         </ul>
       </nav>
     </>
