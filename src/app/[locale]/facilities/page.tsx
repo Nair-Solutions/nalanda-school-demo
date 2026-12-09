@@ -11,7 +11,9 @@ export const generateMetadata = metadataFor("facilities", "facilities");
 export default async function FacilitiesPage({ params }: PageProps<"/[locale]/facilities">) {
   const { locale, dict } = await resolveLocale(params);
   const t = dict.facilities;
-  const facilities = (await getContent()).facilities.filter((f) => f.photo.src);
+  const facilities = (await getContent()).facilities.filter(
+    (f) => f.photo.src && f.photo.width && f.photo.height,
+  );
   return (
     <>
       <PageHeader locale={locale} dict={dict} slug="facilities" title={t.title} lead={t.lead} />

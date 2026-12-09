@@ -14,7 +14,7 @@ export default async function GalleryPage({ params }: PageProps<"/[locale]/galle
   const { locale, dict } = await resolveLocale(params);
   const t = dict.gallery;
   const content = await getContent();
-  const galleryItems = content.gallery.filter((item) => item.src);
+  const galleryItems = content.gallery.filter((item) => item.src && item.width && item.height);
   const hasSchoolPhotos = galleryItems.some((item) => item.category !== "achievements");
   const { mapsPhotoCollections } = content.school;
   return (

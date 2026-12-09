@@ -4,7 +4,7 @@ import Link from "next/link";
 import { upload } from "@vercel/blob/client";
 import { useEffect, useState, useTransition, type ReactNode } from "react";
 import { deletePage, saveGroup, type ActionResult } from "@/app/admin/actions";
-import type { GroupValue } from "@/lib/admin-groups";
+import type { EditorPanel, GroupValue } from "@/lib/admin-groups";
 import { galleryCategories, medalResults } from "@/content/site-content";
 import { ActionButton, Message, btn, btnPrimary, btnQuiet, btnSecondary, input } from "./forms";
 
@@ -52,6 +52,7 @@ const label = (key: string) =>
 const enums: Record<string, readonly string[]> = {
   result: medalResults,
   category: galleryCategories,
+  style: ["button", "link"],
 };
 const hidden = new Set(["id", "page", "type"]);
 const today = () => new Date().toLocaleDateString("en-CA"); // YYYY-MM-DD in local time
@@ -76,6 +77,7 @@ const templates: Record<string, () => Json> = {
   results: () => ({ student: "", className: "", ageGroup: 0, weightKg: 0, result: "gold" }),
   items: () => ({ title: "", file: "", sizeKb: 0 }),
   mapsPhotoCollections: () => "",
+  footerLinks: () => ({ label: bi(), href: "", style: "button" }),
 };
 
 const addLabel: Record<string, string> = {
@@ -86,6 +88,7 @@ const addLabel: Record<string, string> = {
   results: "result",
   items: "file",
   mapsPhotoCollections: "link",
+  footerLinks: "button or link",
 };
 
 const sectionTemplates: Record<string, { label: string; make: () => Json }> = {
@@ -493,9 +496,11 @@ function DictFields({
   );
 }
 
+const panelId = (title: string) => `panel-${title.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`;
+
 function Panel({ title, hint, children }: { title: string; hint?: string; children: ReactNode }) {
   return (
-    <details open className="group rounded-3xl bg-white p-6">
+    <details open id={panelId(title)} className="group scroll-mt-28 rounded-3xl bg-white p-6">
       <summary className="text-navy-900 cursor-pointer text-xl font-bold">{title}</summary>
       {hint && <p className="text-muted mt-1 text-sm">{hint}</p>}
       <div className="mt-5">{children}</div>
@@ -510,7 +515,9 @@ export function Editor({
   previewPath,
   isAdmin,
   initial,
+  panels,
 }: {
+  panels: EditorPanel[];
   groupKey: string;
   title: string;
   hint: string;
@@ -542,8 +549,23 @@ export function Editor({
       if (r.ok) setDirty(false);
     });
 
-  const dictKeys = Object.keys(value.dict.en);
   const page = value.page;
+  const pick = (obj: unknown, keys: string[]) =>
+    Object.fromEntries(keys.map((k) => [k, (obj as Obj)[k]])) as Obj;
+  const setDict = (section: string, en: Obj, hi: Obj) =>
+    set({
+      dict: {
+        en: { ...value.dict.en, [section]: { ...(value.dict.en[section] as Obj), ...en } },
+        hi: { ...value.dict.hi, [section]: { ...(value.dict.hi[section] as Obj), ...hi } },
+      },
+    });
+  const jump = [
+    ...(page ? ["Page details"] : []),
+    ...(value.showPending !== undefined ? ["“Being updated” box"] : []),
+    ...panels.map((p) => p.title),
+    ...(value.documents ? ["Downloadable documents"] : []),
+    ...(value.sections ? [page ? "Sections" : "Extra sections"] : []),
+  ];
 
   return (
     <div className="grid gap-6">
@@ -573,6 +595,34 @@ export function Editor({
       </div>
       <Message result={result} />
 
+      <nav
+        aria-label="Sections of this screen"
+        className="flex flex-wrap items-center gap-2 text-sm"
+      >
+        <span className="text-muted font-semibold">Jump to:</span>
+        {jump.map((t) => (
+          <a
+            key={t}
+            href={`#${panelId(t)}`}
+            className="text-navy-800 hover:bg-navy-100 rounded-full bg-white px-3 py-1.5 font-semibold"
+          >
+            {t}
+          </a>
+        ))}
+        {previewPath !== null && !["header", "footer", "school", "shared"].includes(groupKey) && (
+          <span className="text-muted ml-auto">
+            Header and footer are shared by every page:{" "}
+            <Link href="/admin/edit/header" className="text-navy-800 font-semibold underline">
+              edit header
+            </Link>{" "}
+            ·{" "}
+            <Link href="/admin/edit/footer" className="text-navy-800 font-semibold underline">
+              edit footer
+            </Link>
+          </span>
+        )}
+      </nav>
+
       {page && (
         <Panel title="Page details" hint="Title and introduction shown at the top of the page.">
           <ObjectField
@@ -599,7 +649,7 @@ export function Editor({
       {value.showPending !== undefined && (
         <Panel
           title="“Being updated” box"
-          hint="This page shows a yellow box saying the information is being updated, until the school supplies it. Its wording is under “Text on this page” (and the shared sentence under Site-wide → Pending)."
+          hint="This page shows a yellow box saying the information is being updated, until the school supplies it. Its wording is in the matching box below (the shared sentence is under Shared labels → “Being updated” box)."
         >
           <label className="flex items-center gap-3 font-semibold">
             <input
@@ -613,30 +663,31 @@ export function Editor({
         </Panel>
       )}
 
-      {dictKeys.length > 0 && (
-        <Panel
-          title="Text on this page"
-          hint="Left: English. Right: हिन्दी. Both languages are shown to visitors."
-        >
-          <div className="text-muted mb-3 hidden grid-cols-2 gap-2 text-xs font-bold tracking-wide uppercase md:grid">
-            <span>English</span>
-            <span>हिन्दी (Hindi)</span>
+      {panels.map((panel) => (
+        <Panel key={panel.title} title={panel.title}>
+          <div className="grid gap-6">
+            {panel.dict && (
+              <div>
+                <div className="text-muted mb-3 hidden grid-cols-2 gap-2 text-xs font-bold tracking-wide uppercase md:grid">
+                  <span>English</span>
+                  <span>हिन्दी (Hindi)</span>
+                </div>
+                <DictFields
+                  en={pick(value.dict.en[panel.dict.section], panel.dict.keys)}
+                  hi={pick(value.dict.hi[panel.dict.section], panel.dict.keys)}
+                  onChange={(en, hi) => setDict(panel.dict!.section, en, hi)}
+                />
+              </div>
+            )}
+            {panel.parts?.map((key) => (
+              <Field
+                key={key}
+                name={key}
+                value={(value.parts as Record<string, Json>)[key] ?? null}
+                onChange={(v) => set({ parts: { ...value.parts, [key]: v } })}
+              />
+            ))}
           </div>
-          <DictFields
-            en={value.dict.en as Obj}
-            hi={value.dict.hi as Obj}
-            onChange={(en, hi) => set({ dict: { en, hi } })}
-          />
-        </Panel>
-      )}
-
-      {Object.entries(value.parts).map(([key, part]) => (
-        <Panel key={key} title={label(key)}>
-          <Field
-            name={key}
-            value={part as Json}
-            onChange={(v) => set({ parts: { ...value.parts, [key]: v } })}
-          />
         </Panel>
       ))}
 

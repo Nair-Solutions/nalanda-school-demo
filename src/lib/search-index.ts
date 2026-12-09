@@ -58,7 +58,7 @@ export function buildSearchIndex(locale: Locale, content: SiteContent): SearchEn
       titles: doc.title.toLowerCase(),
     }));
   const custom: SearchEntry[] = content.pages.map((page) => ({
-    title: page.title[locale],
+    title: page.title[locale] || page.title.en,
     description: page.lead[locale],
     href: pagePath(locale, page.slug),
     kind: "page",

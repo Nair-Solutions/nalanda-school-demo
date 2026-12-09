@@ -21,25 +21,32 @@ export interface Group {
 
 export const builtInGroups: Group[] = [
   {
-    key: "site",
-    label: "Site-wide: school details, header, footer",
-    hint: "Name, motto, phone, email, address, menu labels, footer and buttons used on every page.",
-    dict: [
-      "meta",
-      "school",
-      "header",
-      "nav",
-      "footer",
-      "mobileBar",
-      "common",
-      "pending",
-      "search",
-      "form",
-      "documents",
-      "pager",
-      "viewer",
-    ],
+    key: "school",
+    label: "School details",
+    hint: "Name, motto, phone, WhatsApp, email, address and links used across the site.",
+    dict: ["meta", "school"],
     parts: ["school"],
+  },
+  {
+    key: "header",
+    label: "Header & main menu",
+    hint: "The bar at the top of every page: menu labels, enquiry button, language switch.",
+    dict: ["header", "nav"],
+    parts: [],
+  },
+  {
+    key: "footer",
+    label: "Footer",
+    hint: "The dark band at the bottom of every page: text, headings and your own buttons and links.",
+    dict: ["footer"],
+    parts: ["footerLinks"],
+  },
+  {
+    key: "shared",
+    label: "Shared labels, forms & messages",
+    hint: "Words used on many pages: buttons, enquiry form, search, phone action bar, “being updated” box.",
+    dict: ["common", "pending", "form", "search", "mobileBar", "documents", "pager", "viewer"],
+    parts: [],
   },
   {
     key: "home",
@@ -158,7 +165,7 @@ export const builtInGroups: Group[] = [
   {
     key: "contact",
     label: "Contact Us",
-    hint: "Contact page text (phone and email are under Site-wide).",
+    hint: "Contact page text (phone and email are under School details).",
     slug: "contact",
     dict: ["contact"],
     parts: [],
@@ -214,4 +221,134 @@ export function groupValue(group: Group, content: SiteContent): GroupValue {
       ? content.pages.find((p) => p.slug === group.slug)
       : undefined,
   };
+}
+
+/** One box in the editor, matching one visible part of the page. */
+export interface EditorPanel {
+  title: string;
+  /** Text: a dictionary section, optionally only some of its keys. */
+  dict?: { section: string; keys: string[] };
+  parts?: string[];
+}
+
+const sectionTitles: Record<string, string> = {
+  meta: "Site name & Google description",
+  school: "School name, place & motto (as text)",
+  header: "Header",
+  nav: "Menu labels",
+  footer: "Footer text & headings",
+  common: "Common buttons & labels",
+  pending: "“Being updated” box (shared wording)",
+  form: "Enquiry form labels & messages",
+  search: "Search",
+  mobileBar: "Phone action bar (Call / WhatsApp / Enquire)",
+  documents: "Document list labels",
+  pager: "Previous / next page links",
+  viewer: "Picture viewer",
+  achievementsData: "Results table labels",
+  poster: "Poster labels",
+};
+
+const partTitles: Record<string, string> = {
+  school: "Contact details & links",
+  footerLinks: "Footer buttons & links",
+  heroImage: "Hero picture",
+  notices: "Notices",
+  facilities: "Facilities list",
+  gallery: "Gallery photos",
+  achievements: "Results & poster",
+};
+
+/** Page text grouped as it appears on the page, top to bottom: [panel title, key prefixes, parts]. */
+const pageLayouts: Record<string, [string, string[], string[]?][]> = {
+  home: [
+    ["Hero (top of the page)", ["hero"], ["heroImage"]],
+    ["Call-back form", ["callback"]],
+    ["Notices strip", ["notices"], ["notices"]],
+    ["Rules & documents block", ["documents"]],
+    ["“Nalanda: a name…” block", ["name"]],
+    ["Achievements block", ["achievements"]],
+    ["Gallery block", ["gallery"]],
+  ],
+  about: [
+    ["School identity", ["identity", "fact"]],
+    ["Emblem", ["emblem"]],
+    ["History & principal’s message (“being updated” box)", ["story"]],
+    ["Links to other pages", ["links"]],
+  ],
+  academics: [
+    ["Medium of instruction", ["medium"]],
+    ["Classes", ["levels"]],
+    ["CBSE", ["cbse"]],
+    ["Streams (“being updated” box)", ["streams"]],
+    ["Academic resources", ["resources"]],
+  ],
+  admission: [
+    ["Admission steps", ["step"]],
+    ["Fees & dates (“being updated” box)", ["details"]],
+    ["Enquiry form", ["form"]],
+  ],
+  facilities: [["Facilities (“being updated” text while empty)", ["askBody"], ["facilities"]]],
+  achievements: [
+    ["Judo championship", ["event"], ["achievements"]],
+    ["More achievements", ["more"]],
+  ],
+  gallery: [
+    ["Photo gallery", ["featured"], ["gallery"]],
+    ["Google Maps photos", ["maps"]],
+  ],
+  "rules-and-regulations": [
+    ["Page descriptions in the list", ["guidelines", "academic", "book", "teachers", "public"]],
+  ],
+  guidelines: [["Link to the old guidelines page", ["legacy"]]],
+  contact: [
+    ["Location & contact details", ["location", "details"]],
+    ["Enquiry form", ["form"]],
+  ],
+  privacy: [
+    ["Enquiry form data", ["form"]],
+    ["Cookies", ["cookie"]],
+    ["Analytics", ["analytics"]],
+    ["Your rights", ["rights"]],
+  ],
+};
+
+/**
+ * Splits a screen into boxes in page order. Every text key and part lands in exactly
+ * one box; keys no layout names fall into "Other text", so text added in code is never hidden.
+ */
+export function panelsFor(group: Group, value: GroupValue): EditorPanel[] {
+  const panels: EditorPanel[] = [];
+  const placedParts = new Set<string>();
+  const [main, ...rest] = group.slug !== undefined ? group.dict : [];
+  if (main) {
+    const remaining = Object.keys(value.dict.en[main] as object);
+    const take = (match: (k: string) => boolean) => {
+      const keys = remaining.filter(match);
+      keys.forEach((k) => remaining.splice(remaining.indexOf(k), 1));
+      return keys;
+    };
+    const meta = take((k) => k.startsWith("meta"));
+    const band = take((k) => k === "title" || k === "lead");
+    if (band.length) panels.push({ title: "Page title band", dict: { section: main, keys: band } });
+    for (const [title, prefixes, parts = []] of pageLayouts[group.key] ?? []) {
+      const keys = take((k) => prefixes.some((p) => k.startsWith(p)));
+      parts.forEach((p) => placedParts.add(p));
+      panels.push({ title, dict: keys.length ? { section: main, keys } : undefined, parts });
+    }
+    if (remaining.length)
+      panels.push({ title: "Other text", dict: { section: main, keys: remaining } });
+    if (meta.length)
+      panels.push({ title: "Google result & browser tab", dict: { section: main, keys: meta } });
+  }
+  for (const section of group.slug !== undefined ? rest : group.dict) {
+    panels.push({
+      title: sectionTitles[section] ?? section,
+      dict: { section, keys: Object.keys(value.dict.en[section] as object) },
+    });
+  }
+  for (const part of group.parts.filter((p) => !placedParts.has(p))) {
+    panels.unshift({ title: partTitles[part] ?? part, parts: [part] });
+  }
+  return panels;
 }

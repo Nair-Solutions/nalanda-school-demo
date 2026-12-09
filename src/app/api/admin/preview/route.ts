@@ -14,5 +14,5 @@ export async function GET(request: Request) {
   const path = params.get("path") ?? "/en";
   mode.enable();
   // Only same-site paths, never "//other-site".
-  redirect(path.startsWith("/") && !path.startsWith("//") ? path : "/en");
+  redirect(/^\/(?![/\\])/.test(path) ? path : "/en");
 }

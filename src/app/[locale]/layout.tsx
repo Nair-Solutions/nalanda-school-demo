@@ -39,7 +39,10 @@ export default async function LocaleLayout({ children, params }: LayoutProps<"/[
   const content = await getContent();
   const { school } = content;
   const preview = (await draftMode()).isEnabled;
-  const extraPages = content.pages.map((p) => ({ slug: p.slug, label: p.title[locale] }));
+  const extraPages = content.pages.map((p) => ({
+    slug: p.slug,
+    label: p.title[locale] || p.title.en,
+  }));
   const siteUrl = getSiteUrl();
   const organization = {
     "@context": "https://schema.org",
@@ -93,7 +96,14 @@ export default async function LocaleLayout({ children, params }: LayoutProps<"/[
         <main id="main" tabIndex={-1} className="flex-1 focus:outline-none">
           {children}
         </main>
-        <SiteFooter locale={locale} dict={dict} extra={extraPages} />
+        <SiteFooter
+          locale={locale}
+          dict={dict}
+          extra={extraPages}
+          links={content.footerLinks
+            .filter((l) => l.href && (l.label[locale] || l.label.en))
+            .map((l) => ({ ...l, label: l.label[locale] || l.label.en }))}
+        />
         <MobileActionBar
           locale={locale}
           t={dict.mobileBar}

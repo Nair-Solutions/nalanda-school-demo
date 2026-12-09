@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 import { requireUser } from "@/lib/auth";
 import { getDraft } from "@/lib/cms";
-import { findGroup, groupValue } from "@/lib/admin-groups";
+import { findGroup, groupValue, panelsFor } from "@/lib/admin-groups";
 import { AdminHeader } from "@/components/admin/AdminHeader";
 import { Editor } from "@/components/admin/Editor";
 
@@ -13,6 +13,7 @@ export default async function EditPage({ params }: PageProps<"/admin/edit/[group
   const draft = await getDraft();
   const group = findGroup(key, draft);
   if (!group) notFound();
+  const value = groupValue(group, draft);
   return (
     <>
       <AdminHeader session={session} />
@@ -26,7 +27,8 @@ export default async function EditPage({ params }: PageProps<"/admin/edit/[group
             group.slug === undefined ? "/en" : `/en${group.slug ? `/${group.slug}` : ""}`
           }
           isAdmin={session.role === "admin"}
-          initial={groupValue(group, draft)}
+          initial={value}
+          panels={panelsFor(group, value)}
         />
       </main>
     </>

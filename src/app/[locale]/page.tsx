@@ -31,7 +31,8 @@ export default async function HomePage({ params }: PageProps<"/[locale]">) {
   const { locale, dict } = await resolveLocale(params);
   const t = dict.home;
   const content = await getContent();
-  const heroImage = content.heroImage.src ? content.heroImage : null;
+  const { src, width, height } = content.heroImage;
+  const heroImage = src && width && height ? content.heroImage : null;
   const { notices } = content;
   const judoResults2026 = content.achievements.results;
   const { mapsPhotoCollections } = content.school;

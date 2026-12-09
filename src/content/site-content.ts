@@ -29,8 +29,16 @@ const text = z.string().max(20000);
 const bi = z.object({ en: text, hi: text });
 const id = z.string().min(1).max(100);
 
+// next/image only serves pictures stored on this site; another site's address would break the page.
+const imageSrc = z
+  .string()
+  .max(2000)
+  .refine((s) => s === "" || (s.startsWith("/") && !s.startsWith("//")), {
+    message: "Upload the picture here (pictures from other websites can’t be shown)",
+  });
+
 const picture = z.object({
-  src: link,
+  src: imageSrc,
   width: z.number().int().nonnegative(),
   height: z.number().int().nonnegative(),
   alt: bi,
@@ -103,7 +111,7 @@ export const partsSchema = z.object({
   facilities: z.array(z.object({ id, name: bi, description: bi, photo: picture })),
   achievements: z.object({
     poster: z.object({
-      src: link,
+      src: imageSrc.refine((s) => s !== "", "Upload the poster"),
       width: z.number().int().positive(),
       height: z.number().int().positive(),
     }),
@@ -119,6 +127,7 @@ export const partsSchema = z.object({
   }),
   pages: z.array(z.object({ slug: customSlug, title: bi, lead: bi, inMenu: z.boolean() })),
   sections: z.record(z.string(), z.array(section)),
+  footerLinks: z.array(z.object({ label: bi, href: link, style: z.enum(["button", "link"]) })),
   /** Pages whose "being updated" box the school chose to hide. */
   hiddenNotices: z.array(z.string()),
 });
@@ -176,6 +185,7 @@ export const seedContent: SiteContent = {
   achievements: { poster: { ...judoPoster }, results: judoResults2026 },
   pages: [],
   sections: {},
+  footerLinks: [],
   hiddenNotices: [],
 };
 

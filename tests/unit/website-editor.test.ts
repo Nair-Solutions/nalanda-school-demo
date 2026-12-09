@@ -67,3 +67,33 @@ describe("uploaded file names", () => {
     }
   });
 });
+
+describe("editor panels", () => {
+  it("show every text key and part of every screen exactly once", async () => {
+    const { builtInGroups, groupValue, panelsFor } = await import("@/lib/admin-groups");
+    for (const group of builtInGroups) {
+      const value = groupValue(group, seedContent);
+      const panels = panelsFor(group, value);
+      const shown = panels.flatMap((p) =>
+        p.dict ? p.dict.keys.map((k) => `${p.dict!.section}.${k}`) : [],
+      );
+      const expected = group.dict.flatMap((section) =>
+        Object.keys(value.dict.en[section] as object).map((k) => `${section}.${k}`),
+      );
+      expect(shown.sort(), group.key).toEqual(expected.sort());
+      expect(panels.flatMap((p) => p.parts ?? []).sort(), group.key).toEqual(
+        [...group.parts].sort(),
+      );
+    }
+  });
+
+  it("refuses pictures from other websites and accepts uploads", () => {
+    const hero = { ...seedContent.heroImage, width: 10, height: 10 };
+    expect(
+      partsSchema.shape.heroImage.safeParse({ ...hero, src: "https://x.com/a.jpg" }).success,
+    ).toBe(false);
+    expect(partsSchema.shape.heroImage.safeParse({ ...hero, src: "/files/a-1.jpg" }).success).toBe(
+      true,
+    );
+  });
+});

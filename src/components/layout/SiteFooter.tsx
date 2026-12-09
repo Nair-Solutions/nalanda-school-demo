@@ -5,6 +5,7 @@ import type { Locale } from "@/i18n/config";
 import { format, type Dictionary } from "@/i18n/get-dictionary";
 import { pageNavKey, pagePath, rulesMenu, type PageSlug } from "@/content/routes";
 import { LanguageToggle } from "@/components/navigation/LanguageToggle";
+import { buttonClasses } from "@/components/ui/ButtonLink";
 
 const exploreLinks = [
   "",
@@ -23,7 +24,10 @@ export function SiteFooter({
   locale,
   dict,
   extra = [],
+  links = [],
 }: {
+  /** Buttons and links added to the footer in the website editor. */
+  links?: { label: string; href: string; style: "button" | "link" }[];
   locale: Locale;
   dict: Dictionary;
   /** Pages added in the website editor. */
@@ -59,6 +63,24 @@ export function SiteFooter({
             />
           </Link>
           <p className="mt-6 max-w-sm text-base text-white/80">{dict.footer.blurb}</p>
+          {links.length > 0 && (
+            <ul className="mt-6 flex flex-wrap items-center gap-3" data-testid="footer-links">
+              {links.map((item) => (
+                <li key={`${item.href}-${item.label}`}>
+                  <a
+                    href={item.href}
+                    className={
+                      item.style === "button"
+                        ? buttonClasses("onDark")
+                        : "text-gold-400 inline-flex min-h-11 items-center font-semibold underline underline-offset-4 hover:text-white"
+                    }
+                  >
+                    {item.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          )}
           <p className="mt-4 flex items-center gap-2 text-base text-white/80">
             <MapPin aria-hidden="true" size={18} className="text-gold-400" />
             {dict.school.place}
