@@ -85,7 +85,8 @@ test.describe("search", () => {
   });
 
   test("opens with Ctrl+K and Enter goes to the first result", async ({ page }) => {
-    await page.goto("/en");
+    // The shortcut works once the page's scripts have loaded.
+    await page.goto("/en", { waitUntil: "networkidle" });
     await page.keyboard.press("Control+k");
     await expect(page.getByTestId("search-dialog")).toBeVisible();
     await page.getByTestId("search-input").fill("public disclosure");
