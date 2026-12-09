@@ -596,6 +596,23 @@ export function Editor({
         </Panel>
       )}
 
+      {value.showPending !== undefined && (
+        <Panel
+          title="“Being updated” box"
+          hint="This page shows a yellow box saying the information is being updated, until the school supplies it. Its wording is under “Text on this page” (and the shared sentence under Site-wide → Pending)."
+        >
+          <label className="flex items-center gap-3 font-semibold">
+            <input
+              type="checkbox"
+              className="h-5 w-5"
+              checked={value.showPending}
+              onChange={(e) => set({ showPending: e.target.checked })}
+            />
+            Show the “being updated” box on this page
+          </label>
+        </Panel>
+      )}
+
       {dictKeys.length > 0 && (
         <Panel
           title="Text on this page"

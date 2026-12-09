@@ -21,7 +21,9 @@ export default async function GalleryPage({ params }: PageProps<"/[locale]/galle
     <>
       <PageHeader locale={locale} dict={dict} slug="gallery" title={t.title} lead={t.lead} />
       <div className="container-page grid gap-14 py-12 sm:py-16">
-        {!hasSchoolPhotos && <PendingNotice dict={dict} locale={locale} showCta={false} />}
+        {!hasSchoolPhotos && (
+          <PendingNotice slug="gallery" dict={dict} locale={locale} showCta={false} />
+        )}
 
         <section aria-labelledby="featured">
           <h2 id="featured" className="text-heading text-navy-900">

@@ -45,6 +45,7 @@ export default async function AcademicsPage({ params }: PageProps<"/[locale]/aca
         </div>
 
         <PendingNotice
+          slug="academics"
           dict={dict}
           locale={locale}
           heading={t.streamsHeading}

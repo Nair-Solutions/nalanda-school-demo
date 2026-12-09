@@ -74,6 +74,7 @@ export default async function AboutPage({ params }: PageProps<"/[locale]/about">
       <section className="bg-navy-50">
         <div className="container-page grid gap-12 py-12 sm:py-16">
           <PendingNotice
+            slug="about"
             dict={dict}
             locale={locale}
             heading={t.storyHeading}

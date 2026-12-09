@@ -40,7 +40,7 @@ export async function DocumentPage({ locale, dict, slug, title, lead, children }
           {hasDocs ? (
             <DocumentList page={slug} dict={dict} locale={locale} />
           ) : (
-            <PendingNotice dict={dict} locale={locale} />
+            <PendingNotice slug={slug} dict={dict} locale={locale} />
           )}
         </div>
         {children && <div className="max-w-4xl">{children}</div>}

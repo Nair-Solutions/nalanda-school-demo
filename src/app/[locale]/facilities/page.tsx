@@ -34,7 +34,7 @@ export default async function FacilitiesPage({ params }: PageProps<"/[locale]/fa
             ))}
           </ul>
         ) : (
-          <PendingNotice dict={dict} locale={locale} detail={t.askBody} />
+          <PendingNotice slug="facilities" dict={dict} locale={locale} detail={t.askBody} />
         )}
       </div>
       <PageSections slug="facilities" locale={locale} dict={dict} />

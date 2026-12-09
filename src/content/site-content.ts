@@ -119,6 +119,8 @@ export const partsSchema = z.object({
   }),
   pages: z.array(z.object({ slug: customSlug, title: bi, lead: bi, inMenu: z.boolean() })),
   sections: z.record(z.string(), z.array(section)),
+  /** Pages whose "being updated" box the school chose to hide. */
+  hiddenNotices: z.array(z.string()),
 });
 
 export type SiteParts = z.infer<typeof partsSchema>;
@@ -174,6 +176,7 @@ export const seedContent: SiteContent = {
   achievements: { poster: { ...judoPoster }, results: judoResults2026 },
   pages: [],
   sections: {},
+  hiddenNotices: [],
 };
 
 /** Saved values win; anything missing (e.g. a dictionary key added in code later) comes from the seed. */

@@ -36,6 +36,7 @@ export default async function AdmissionPage({ params }: PageProps<"/[locale]/adm
         </section>
 
         <PendingNotice
+          slug="admission"
           dict={dict}
           locale={locale}
           heading={t.detailsHeading}

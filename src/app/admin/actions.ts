@@ -93,6 +93,11 @@ export async function saveGroup(key: string, json: string): Promise<ActionResult
     draft.sections = { ...draft.sections, [group.slug]: parsed.data };
   }
 
+  if ((group.pending || group.documents) && typeof value.showPending === "boolean") {
+    const others = draft.hiddenNotices.filter((s) => s !== group.slug);
+    draft.hiddenNotices = value.showPending ? others : [...others, group.slug!];
+  }
+
   if (key.startsWith("page:")) {
     const parsed = partsSchema.shape.pages.element.safeParse({ ...value.page, slug: group.slug });
     if (!parsed.success) return { ok: false, error: describe("page", parsed.error) };

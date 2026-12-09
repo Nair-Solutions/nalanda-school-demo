@@ -15,6 +15,8 @@ export interface Group {
   parts: (keyof Omit<SiteParts, "pages" | "sections" | "documents">)[];
   /** Rules & Regulations pages list their downloads in the page's document list. */
   documents?: boolean;
+  /** The page shows a "being updated" box the school can hide. */
+  pending?: boolean;
 }
 
 export const builtInGroups: Group[] = [
@@ -54,6 +56,7 @@ export const builtInGroups: Group[] = [
     slug: "about",
     dict: ["about"],
     parts: [],
+    pending: true,
   },
   {
     key: "academics",
@@ -62,6 +65,7 @@ export const builtInGroups: Group[] = [
     slug: "academics",
     dict: ["academics"],
     parts: [],
+    pending: true,
   },
   {
     key: "admission",
@@ -70,6 +74,7 @@ export const builtInGroups: Group[] = [
     slug: "admission",
     dict: ["admission"],
     parts: [],
+    pending: true,
   },
   {
     key: "facilities",
@@ -78,6 +83,7 @@ export const builtInGroups: Group[] = [
     slug: "facilities",
     dict: ["facilities"],
     parts: ["facilities"],
+    pending: true,
   },
   {
     key: "achievements",
@@ -94,6 +100,7 @@ export const builtInGroups: Group[] = [
     slug: "gallery",
     dict: ["gallery"],
     parts: ["gallery"],
+    pending: true,
   },
   {
     key: "rules-and-regulations",
@@ -173,6 +180,7 @@ export interface GroupValue {
   documents?: SiteParts["documents"];
   sections?: Section[];
   page?: CustomPage;
+  showPending?: boolean;
 }
 
 export function findGroup(key: string, content: SiteContent): Group | null {
@@ -198,6 +206,10 @@ export function groupValue(group: Group, content: SiteContent): GroupValue {
     parts: Object.fromEntries(group.parts.map((k) => [k, content[k]])),
     documents: group.documents ? content.documents.filter((d) => d.page === group.slug) : undefined,
     sections: group.slug !== undefined ? (content.sections[group.slug] ?? []) : undefined,
+    showPending:
+      group.pending || group.documents
+        ? !content.hiddenNotices.includes(group.slug ?? "")
+        : undefined,
     page: group.key.startsWith("page:")
       ? content.pages.find((p) => p.slug === group.slug)
       : undefined,
