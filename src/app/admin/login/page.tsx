@@ -2,7 +2,8 @@ import Image from "next/image";
 import { redirect } from "next/navigation";
 import { getSession } from "@/lib/auth";
 import { login } from "../actions";
-import { ActionForm, btnPrimary, input } from "@/components/admin/forms";
+import { ActionForm } from "@/components/admin/forms";
+import { btnPrimary, input } from "@/components/admin/styles";
 
 export const metadata = { title: "Sign in" };
 

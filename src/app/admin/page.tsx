@@ -5,7 +5,8 @@ import { builtInGroups } from "@/lib/admin-groups";
 import type { SiteContent } from "@/content/site-content";
 import { AdminHeader } from "@/components/admin/AdminHeader";
 import { PublishBar, PublishHistory } from "@/components/admin/PublishBar";
-import { ActionForm, btnPrimary, input } from "@/components/admin/forms";
+import { ActionForm } from "@/components/admin/forms";
+import { btnPrimary, input } from "@/components/admin/styles";
 import { createPage } from "./actions";
 
 export const metadata = { title: "Pages" };

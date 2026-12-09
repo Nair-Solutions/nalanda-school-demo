@@ -45,6 +45,30 @@ const picture = z.object({
   caption: bi,
 });
 
+/** Icons and colour styles editors can give any button or link. */
+export const buttonIcons = [
+  "none",
+  "arrow-right",
+  "download",
+  "file-text",
+  "book-open",
+  "calendar",
+  "graduation-cap",
+  "phone",
+  "mail",
+  "map-pin",
+  "message-circle",
+  "external-link",
+  "globe",
+  "instagram",
+  "facebook",
+  "youtube",
+  "whatsapp",
+  "x-twitter",
+] as const;
+export const buttonStyles = ["crimson", "navy", "gold", "green", "outline", "link"] as const;
+const buttonLook = { icon: z.enum(buttonIcons), style: z.enum(buttonStyles) };
+
 export const galleryCategories = [
   "campus",
   "classrooms",
@@ -63,7 +87,7 @@ const section = z.discriminatedUnion("type", [
     heading: bi,
     items: z.array(z.object({ title: text, file: link, sizeKb: z.number().nonnegative() })),
   }),
-  z.object({ id, type: z.literal("button"), label: bi, href: link }),
+  z.object({ id, type: z.literal("button"), label: bi, href: link, ...buttonLook }),
 ]);
 
 export const builtInSlugs = pageSlugs.filter(Boolean) as string[];
@@ -127,7 +151,13 @@ export const partsSchema = z.object({
   }),
   pages: z.array(z.object({ slug: customSlug, title: bi, lead: bi, inMenu: z.boolean() })),
   sections: z.record(z.string(), z.array(section)),
-  footerLinks: z.array(z.object({ label: bi, href: link, style: z.enum(["button", "link"]) })),
+  footerLinks: z.array(z.object({ label: bi, href: link, ...buttonLook })),
+  /** Who receives website enquiries by email (empty = the address set on the server). */
+  enquiryEmails: z.array(z.union([z.literal(""), z.email("Enter a valid email address")])).max(10),
+  whatsappChat: z.object({
+    enabled: z.boolean(),
+    number: z.string().regex(/^\+?[\d\s-]{0,20}$/, "Digits only, e.g. +91 98765 43210"),
+  }),
   /** Pages whose "being updated" box the school chose to hide. */
   hiddenNotices: z.array(z.string()),
 });
@@ -186,6 +216,8 @@ export const seedContent: SiteContent = {
   pages: [],
   sections: {},
   footerLinks: [],
+  enquiryEmails: [],
+  whatsappChat: { enabled: false, number: schoolFacts.whatsapp ?? "" },
   hiddenNotices: [],
 };
 
@@ -202,8 +234,27 @@ function mergeUnder<T>(seed: T, saved: unknown): T {
   return (typeof saved === typeof seed ? saved : seed) as T;
 }
 
+/** Buttons saved before icons and colours existed get the look they had then. */
+function withLook<T extends object>(b: T) {
+  const style = (b as { style?: string }).style;
+  return {
+    icon: "arrow-right" as const,
+    ...b,
+    style: buttonStyles.includes(style as never)
+      ? (style as (typeof buttonStyles)[number])
+      : "crimson",
+  };
+}
+
 export function withSeed(saved: unknown): SiteContent {
-  return mergeUnder(seedContent, saved);
+  const content = mergeUnder(seedContent, saved);
+  content.footerLinks = content.footerLinks.map(withLook);
+  for (const slug of Object.keys(content.sections)) {
+    content.sections[slug] = content.sections[slug]!.map((s) =>
+      s.type === "button" ? withLook(s) : s,
+    );
+  }
+  return content;
 }
 
 /** True when `value` has exactly the seed's shape with strings at every leaf (dictionary sections). */

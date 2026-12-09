@@ -10,6 +10,7 @@ import { getContent } from "@/lib/cms";
 import { SiteHeader } from "@/components/layout/SiteHeader";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { MobileActionBar } from "@/components/layout/MobileActionBar";
+import { WhatsAppChat } from "@/components/forms/WhatsAppChat";
 import { SearchDialog } from "@/components/navigation/SearchDialog";
 import { buildSearchIndex } from "@/lib/search-index";
 
@@ -104,6 +105,14 @@ export default async function LocaleLayout({ children, params }: LayoutProps<"/[
             .filter((l) => l.href && (l.label[locale] || l.label.en))
             .map((l) => ({ ...l, label: l.label[locale] || l.label.en }))}
         />
+        {content.whatsappChat.enabled &&
+          /\d{10}/.test(content.whatsappChat.number.replace(/\D/g, "")) && (
+            <WhatsAppChat
+              number={content.whatsappChat.number}
+              locale={locale}
+              t={dict.whatsappChat}
+            />
+          )}
         <MobileActionBar
           locale={locale}
           t={dict.mobileBar}

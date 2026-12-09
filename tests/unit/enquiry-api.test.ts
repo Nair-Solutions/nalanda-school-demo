@@ -2,6 +2,13 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { NextRequest } from "next/server";
 import { POST } from "@/app/api/enquiry/route";
 import { resetRateLimit } from "@/lib/rate-limit";
+import { seedContent } from "@/content/site-content";
+
+// No Blob store in unit tests: email delivery alone decides the outcome.
+vi.mock("@/lib/cms", () => ({
+  getContent: async () => ({ ...seedContent, enquiryEmails: [] }),
+  storageConfigured: () => false,
+}));
 
 const body = {
   parentName: "Asha Verma",

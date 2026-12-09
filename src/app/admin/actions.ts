@@ -16,6 +16,7 @@ import {
   type Role,
 } from "@/lib/auth";
 import { rateLimit } from "@/lib/rate-limit";
+import { deleteLead, isLeadId, leadStatuses, updateLead } from "@/lib/leads";
 import { findGroup, type GroupValue } from "@/lib/admin-groups";
 import {
   partsSchema,
@@ -228,4 +229,28 @@ export async function setUserPassword(
   if (role && session.role === "admin" && email !== session.email) user.role = role;
   await saveUsers(users);
   return { ok: true, message: "Password updated." };
+}
+
+/* ---------- Enquiries inbox ---------- */
+
+export async function saveLead(_prev: ActionResult | null, form: FormData): Promise<ActionResult> {
+  await requireUser();
+  const parsed = z
+    .object({ id: z.string(), status: z.enum(leadStatuses), note: z.string().max(2000) })
+    .safeParse(Object.fromEntries(form));
+  if (!parsed.success || !isLeadId(parsed.data.id)) return { ok: false, error: "Invalid update." };
+  try {
+    await updateLead(parsed.data.id, parsed.data);
+  } catch (error) {
+    return { ok: false, error: error instanceof Error ? error.message : "Could not save." };
+  }
+  revalidatePath("/admin/enquiries");
+  return { ok: true, message: "Saved." };
+}
+
+export async function removeLead(id: string): Promise<ActionResult> {
+  await requireUser("admin");
+  await deleteLead(id);
+  revalidatePath("/admin/enquiries");
+  return { ok: true, message: "Deleted." };
 }

@@ -1,10 +1,9 @@
 import Image from "next/image";
-import Link from "next/link";
-import { ArrowRight, Download, FileText } from "lucide-react";
+import { Download, FileText } from "lucide-react";
 import type { Locale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/get-dictionary";
 import { getContent } from "@/lib/cms";
-import { buttonClasses } from "@/components/ui/ButtonLink";
+import { ActionLink } from "@/components/ui/ActionLink";
 import { downloadHref } from "@/components/ui/DocumentList";
 import type { Section } from "@/content/site-content";
 
@@ -109,10 +108,12 @@ function SectionView({
       if (!section.href) return null;
       return (
         <p>
-          <Link href={section.href} className={buttonClasses("primary")}>
-            {pick(section.label, locale)}
-            <ArrowRight aria-hidden="true" size={18} />
-          </Link>
+          <ActionLink
+            label={pick(section.label, locale)}
+            href={section.href}
+            icon={section.icon}
+            style={section.style}
+          />
         </p>
       );
   }

@@ -1,7 +1,7 @@
 import Link from "next/link";
 import type { Session } from "@/lib/auth";
 import { logout } from "@/app/admin/actions";
-import { btnQuiet } from "./forms";
+import { btnQuiet } from "./styles";
 
 export function AdminHeader({ session }: { session: Session }) {
   return (
@@ -13,6 +13,9 @@ export function AdminHeader({ session }: { session: Session }) {
         <nav className="flex flex-wrap items-center gap-1 text-sm">
           <Link href="/admin" className="rounded-full px-3 py-2 hover:bg-white/10">
             Pages
+          </Link>
+          <Link href="/admin/enquiries" className="rounded-full px-3 py-2 hover:bg-white/10">
+            Enquiries
           </Link>
           {session.role === "admin" && (
             <Link href="/admin/users" className="rounded-full px-3 py-2 hover:bg-white/10">

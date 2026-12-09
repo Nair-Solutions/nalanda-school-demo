@@ -1,6 +1,8 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { MIN_FILL_MS, validateEnquiry, type EnquiryStatus } from "@/lib/enquiry-schema";
-import { deliverEnquiry } from "@/lib/enquiry-delivery";
+import { deliverEnquiry, type DeliveryResult } from "@/lib/enquiry-delivery";
+import { saveLead } from "@/lib/leads";
+import { getContent } from "@/lib/cms";
 import { rateLimit } from "@/lib/rate-limit";
 import { isLocale } from "@/i18n/config";
 
@@ -55,13 +57,22 @@ export async function POST(request: NextRequest) {
 
   const locale = typeof body.locale === "string" && isLocale(body.locale) ? body.locale : "en";
 
-  try {
-    const delivery = await deliverEnquiry(result.data, locale);
-    if (delivery === "sent") return NextResponse.json({ ok: true });
-    if (delivery === "notConfigured") return fail(503, "notConfigured");
-    return fail(502, "failed");
-  } catch (error) {
-    console.error("Enquiry delivery failed", error instanceof Error ? error.message : error);
-    return fail(502, "failed");
-  }
+  const source = body.source === "whatsapp" ? "whatsapp" : "form";
+  const recipients = (await getContent()).enquiryEmails.filter(Boolean);
+  // Saved to the enquiries inbox and emailed independently: either one reaching the school is a success.
+  const [stored, delivery] = await Promise.all([
+    saveLead(result.data, source, locale).catch((error: unknown) => {
+      console.error("Enquiry save failed", error instanceof Error ? error.message : error);
+      return false;
+    }),
+    deliverEnquiry(result.data, locale, recipients, source).catch(
+      (error: unknown): DeliveryResult => {
+        console.error("Enquiry delivery failed", error instanceof Error ? error.message : error);
+        return "failed";
+      },
+    ),
+  ]);
+  if (stored || delivery === "sent") return NextResponse.json({ ok: true });
+  if (delivery === "notConfigured") return fail(503, "notConfigured");
+  return fail(502, "failed");
 }

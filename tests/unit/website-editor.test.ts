@@ -97,3 +97,32 @@ describe("editor panels", () => {
     );
   });
 });
+
+describe("buttons, enquiries", () => {
+  it("gives buttons saved before icons existed their old look", () => {
+    const content = withSeed({
+      footerLinks: [{ label: { en: "A", hi: "" }, href: "/en", style: "button" }],
+      sections: { about: [{ id: "b1", type: "button", label: { en: "B", hi: "" }, href: "/en" }] },
+    });
+    expect(content.footerLinks[0]).toMatchObject({ icon: "arrow-right", style: "crimson" });
+    expect(content.sections.about![0]).toMatchObject({ icon: "arrow-right", style: "crimson" });
+  });
+
+  it("accepts only valid enquiry emails and WhatsApp numbers", () => {
+    expect(partsSchema.shape.enquiryEmails.safeParse(["office@school.in", ""]).success).toBe(true);
+    expect(partsSchema.shape.enquiryEmails.safeParse(["not-an-email"]).success).toBe(false);
+    expect(
+      partsSchema.shape.whatsappChat.safeParse({ enabled: true, number: "+91 98765 43210" })
+        .success,
+    ).toBe(true);
+    expect(
+      partsSchema.shape.whatsappChat.safeParse({ enabled: true, number: "wa.me/123" }).success,
+    ).toBe(false);
+  });
+
+  it("recognises only inbox ids it created", async () => {
+    const { isLeadId } = await import("@/lib/leads");
+    expect(isLeadId("1765350000000-a1b2c3d4")).toBe(true);
+    expect(isLeadId("../cms/users")).toBe(false);
+  });
+});

@@ -1,6 +1,7 @@
 import { requireUser, getUsers } from "@/lib/auth";
 import { AdminHeader } from "@/components/admin/AdminHeader";
-import { ActionForm, btnPrimary, input } from "@/components/admin/forms";
+import { ActionForm } from "@/components/admin/forms";
+import { btnPrimary, input } from "@/components/admin/styles";
 import { UserRow } from "@/components/admin/UserRow";
 import { addUser } from "../actions";
 

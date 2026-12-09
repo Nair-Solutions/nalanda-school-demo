@@ -18,6 +18,10 @@ test.describe("homepage call-back card", () => {
   }
 
   test("never claims success when delivery is not configured", async ({ page }) => {
+    // Real servers now keep every enquiry in the inbox, so simulate one with no email and no storage.
+    await page.route("**/api/enquiry", (route) =>
+      route.fulfill({ status: 503, json: { ok: false, status: "notConfigured" } }),
+    );
     await page.goto("/en");
     await fill(page);
     await page.getByTestId("callback-submit").click();

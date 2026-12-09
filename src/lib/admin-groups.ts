@@ -42,6 +42,13 @@ export const builtInGroups: Group[] = [
     parts: ["footerLinks"],
   },
   {
+    key: "enquiries",
+    label: "Enquiries: emails & WhatsApp chat",
+    hint: "Who gets enquiry emails, and the floating WhatsApp chat button. Enquiries themselves are under Enquiries in the top bar.",
+    dict: ["whatsappChat"],
+    parts: ["enquiryEmails", "whatsappChat"],
+  },
+  {
     key: "shared",
     label: "Shared labels, forms & messages",
     hint: "Words used on many pages: buttons, enquiry form, search, phone action bar, “being updated” box.",
@@ -226,6 +233,7 @@ export function groupValue(group: Group, content: SiteContent): GroupValue {
 /** One box in the editor, matching one visible part of the page. */
 export interface EditorPanel {
   title: string;
+  hint?: string;
   /** Text: a dictionary section, optionally only some of its keys. */
   dict?: { section: string; keys: string[] };
   parts?: string[];
@@ -242,6 +250,7 @@ const sectionTitles: Record<string, string> = {
   form: "Enquiry form labels & messages",
   search: "Search",
   mobileBar: "Phone action bar (Call / WhatsApp / Enquire)",
+  whatsappChat: "WhatsApp chat wording",
   documents: "Document list labels",
   pager: "Previous / next page links",
   viewer: "Picture viewer",
@@ -252,11 +261,20 @@ const sectionTitles: Record<string, string> = {
 const partTitles: Record<string, string> = {
   school: "Contact details & links",
   footerLinks: "Footer buttons & links",
+  enquiryEmails: "Email addresses that receive enquiries",
+  whatsappChat: "Floating WhatsApp chat button",
   heroImage: "Hero picture",
   notices: "Notices",
   facilities: "Facilities list",
   gallery: "Gallery photos",
   achievements: "Results & poster",
+};
+
+const partHints: Record<string, string> = {
+  enquiryEmails:
+    "Every enquiry from the website forms and the WhatsApp button is emailed to all of these (up to 10). Leave empty to use the address set on the server. Emails only go out once an email service is connected; enquiries are always kept under Enquiries in the top bar.",
+  whatsappChat:
+    "A round WhatsApp button at the bottom corner of every page. Visitors leave their name and mobile first (saved under Enquiries), then the chat opens on the number below.",
 };
 
 /** Page text grouped as it appears on the page, top to bottom: [panel title, key prefixes, parts]. */
@@ -347,8 +365,10 @@ export function panelsFor(group: Group, value: GroupValue): EditorPanel[] {
       dict: { section, keys: Object.keys(value.dict.en[section] as object) },
     });
   }
-  for (const part of group.parts.filter((p) => !placedParts.has(p))) {
-    panels.unshift({ title: partTitles[part] ?? part, parts: [part] });
-  }
+  panels.unshift(
+    ...group.parts
+      .filter((p) => !placedParts.has(p))
+      .map((p) => ({ title: partTitles[p] ?? p, hint: partHints[p], parts: [p] })),
+  );
   return panels;
 }

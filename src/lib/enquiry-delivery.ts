@@ -35,9 +35,17 @@ export function formatEnquiryText(data: EnquiryInput, locale: string, receivedAt
  * "notConfigured" when no provider is set up, so the UI never shows a
  * false success.
  */
-export async function deliverEnquiry(data: EnquiryInput, locale: string): Promise<DeliveryResult> {
+export async function deliverEnquiry(
+  data: EnquiryInput,
+  locale: string,
+  /** Recipients chosen in the website editor; falls back to ENQUIRY_TO_EMAIL. */
+  recipients: string[] = [],
+  source: "form" | "whatsapp" = "form",
+): Promise<DeliveryResult> {
   const receivedAt = new Date();
-  const text = formatEnquiryText(data, locale, receivedAt);
+  const text =
+    (source === "whatsapp" ? "Came from the WhatsApp chat button.\n\n" : "") +
+    formatEnquiryText(data, locale, receivedAt);
 
   const {
     RESEND_API_KEY,
@@ -47,14 +55,25 @@ export async function deliverEnquiry(data: EnquiryInput, locale: string): Promis
     ENQUIRY_WEBHOOK_SECRET,
   } = process.env;
 
-  if (RESEND_API_KEY && ENQUIRY_TO_EMAIL && ENQUIRY_FROM_EMAIL) {
+  const to = recipients.length
+    ? recipients
+    : (ENQUIRY_TO_EMAIL ?? "")
+        .split(",")
+        .map((s) => s.trim())
+        .filter(Boolean);
+
+  if (RESEND_API_KEY && to.length && ENQUIRY_FROM_EMAIL) {
     const response = await fetch("https://api.resend.com/emails", {
       method: "POST",
       headers: { Authorization: `Bearer ${RESEND_API_KEY}`, "Content-Type": "application/json" },
       body: JSON.stringify({
         from: ENQUIRY_FROM_EMAIL,
-        to: ENQUIRY_TO_EMAIL.split(",").map((s) => s.trim()),
-        subject: `Website enquiry: ${topicLabels[data.topic]} – ${data.parentName}`.slice(0, 150),
+        to,
+        subject:
+          `${source === "whatsapp" ? "WhatsApp chat" : "Website enquiry"}: ${topicLabels[data.topic]} – ${data.parentName}`.slice(
+            0,
+            150,
+          ),
         text,
         ...(data.email ? { reply_to: data.email } : {}),
       }),

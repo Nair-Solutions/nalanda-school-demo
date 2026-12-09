@@ -5,7 +5,7 @@ import { upload } from "@vercel/blob/client";
 import { useEffect, useState, useTransition, type ReactNode } from "react";
 import { deletePage, saveGroup, type ActionResult } from "@/app/admin/actions";
 import type { EditorPanel, GroupValue } from "@/lib/admin-groups";
-import { galleryCategories, medalResults } from "@/content/site-content";
+import { buttonIcons, buttonStyles, galleryCategories, medalResults } from "@/content/site-content";
 import { ActionButton, Message, btn, btnPrimary, btnQuiet, btnSecondary, input } from "./forms";
 
 type Json = string | number | boolean | null | Json[] | { [key: string]: Json };
@@ -52,7 +52,8 @@ const label = (key: string) =>
 const enums: Record<string, readonly string[]> = {
   result: medalResults,
   category: galleryCategories,
-  style: ["button", "link"],
+  style: buttonStyles,
+  icon: buttonIcons,
 };
 const hidden = new Set(["id", "page", "type"]);
 const today = () => new Date().toLocaleDateString("en-CA"); // YYYY-MM-DD in local time
@@ -77,7 +78,8 @@ const templates: Record<string, () => Json> = {
   results: () => ({ student: "", className: "", ageGroup: 0, weightKg: 0, result: "gold" }),
   items: () => ({ title: "", file: "", sizeKb: 0 }),
   mapsPhotoCollections: () => "",
-  footerLinks: () => ({ label: bi(), href: "", style: "button" }),
+  footerLinks: () => ({ label: bi(), href: "", icon: "arrow-right", style: "crimson" }),
+  enquiryEmails: () => "",
 };
 
 const addLabel: Record<string, string> = {
@@ -89,6 +91,7 @@ const addLabel: Record<string, string> = {
   items: "file",
   mapsPhotoCollections: "link",
   footerLinks: "button or link",
+  enquiryEmails: "email address",
 };
 
 const sectionTemplates: Record<string, { label: string; make: () => Json }> = {
@@ -100,7 +103,14 @@ const sectionTemplates: Record<string, { label: string; make: () => Json }> = {
   },
   button: {
     label: "Button link",
-    make: () => ({ id: newId(), type: "button", label: bi(), href: "" }),
+    make: () => ({
+      id: newId(),
+      type: "button",
+      label: bi(),
+      href: "",
+      icon: "arrow-right",
+      style: "crimson",
+    }),
   },
 };
 
@@ -609,18 +619,19 @@ export function Editor({
             {t}
           </a>
         ))}
-        {previewPath !== null && !["header", "footer", "school", "shared"].includes(groupKey) && (
-          <span className="text-muted ml-auto">
-            Header and footer are shared by every page:{" "}
-            <Link href="/admin/edit/header" className="text-navy-800 font-semibold underline">
-              edit header
-            </Link>{" "}
-            ·{" "}
-            <Link href="/admin/edit/footer" className="text-navy-800 font-semibold underline">
-              edit footer
-            </Link>
-          </span>
-        )}
+        {previewPath !== null &&
+          !["header", "footer", "school", "shared", "enquiries"].includes(groupKey) && (
+            <span className="text-muted ml-auto">
+              Header and footer are shared by every page:{" "}
+              <Link href="/admin/edit/header" className="text-navy-800 font-semibold underline">
+                edit header
+              </Link>{" "}
+              ·{" "}
+              <Link href="/admin/edit/footer" className="text-navy-800 font-semibold underline">
+                edit footer
+              </Link>
+            </span>
+          )}
       </nav>
 
       {page && (
@@ -664,7 +675,7 @@ export function Editor({
       )}
 
       {panels.map((panel) => (
-        <Panel key={panel.title} title={panel.title}>
+        <Panel key={panel.title} title={panel.title} hint={panel.hint}>
           <div className="grid gap-6">
             {panel.dict && (
               <div>
