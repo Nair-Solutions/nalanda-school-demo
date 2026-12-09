@@ -1,3 +1,4 @@
+import type { ComponentProps } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { MapPin } from "lucide-react";
@@ -5,6 +6,7 @@ import type { Locale } from "@/i18n/config";
 import { format, type Dictionary } from "@/i18n/get-dictionary";
 import { pageNavKey, pagePath, rulesMenu, type PageSlug } from "@/content/routes";
 import { LanguageToggle } from "@/components/navigation/LanguageToggle";
+import { ActionLink } from "@/components/ui/ActionLink";
 
 const exploreLinks = [
   "",
@@ -19,7 +21,19 @@ const familyLinks = ["admission", "contact", "privacy"] as const satisfies reado
 const groupHeading = "font-sans text-base font-bold text-gold-400";
 
 /** A designed close: the links, then the school's name at full width. */
-export function SiteFooter({ locale, dict }: { locale: Locale; dict: Dictionary }) {
+export function SiteFooter({
+  locale,
+  dict,
+  extra = [],
+  links = [],
+}: {
+  /** Buttons and links added to the footer in the website editor. */
+  links?: ComponentProps<typeof ActionLink>[];
+  locale: Locale;
+  dict: Dictionary;
+  /** Pages added in the website editor. */
+  extra?: { slug: string; label: string }[];
+}) {
   const link = (slug: PageSlug) => (
     <li key={slug || "home"}>
       <Link
@@ -50,6 +64,15 @@ export function SiteFooter({ locale, dict }: { locale: Locale; dict: Dictionary 
             />
           </Link>
           <p className="mt-6 max-w-sm text-base text-white/80">{dict.footer.blurb}</p>
+          {links.length > 0 && (
+            <ul className="mt-6 flex flex-wrap items-center gap-3" data-testid="footer-links">
+              {links.map((item) => (
+                <li key={`${item.href}-${item.label}`}>
+                  <ActionLink {...item} />
+                </li>
+              ))}
+            </ul>
+          )}
           <p className="mt-4 flex items-center gap-2 text-base text-white/80">
             <MapPin aria-hidden="true" size={18} className="text-gold-400" />
             {dict.school.place}
@@ -60,7 +83,19 @@ export function SiteFooter({ locale, dict }: { locale: Locale; dict: Dictionary 
           <h2 id="footer-explore" className={groupHeading}>
             {dict.footer.exploreHeading}
           </h2>
-          <ul className="mt-4 text-base">{exploreLinks.map(link)}</ul>
+          <ul className="mt-4 text-base">
+            {exploreLinks.map(link)}
+            {extra.map((page) => (
+              <li key={page.slug}>
+                <Link
+                  href={pagePath(locale, page.slug)}
+                  className="inline-block py-1.5 text-white/85 hover:text-white hover:underline"
+                >
+                  {page.label}
+                </Link>
+              </li>
+            ))}
+          </ul>
         </nav>
 
         <nav aria-labelledby="footer-rules">

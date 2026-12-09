@@ -1,15 +1,19 @@
 import Image from "next/image";
 import { resolveLocale } from "@/lib/page";
 import { metadataFor } from "@/lib/metadata";
-import { facilities } from "@/content/facilities";
+import { getContent } from "@/lib/cms";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { PendingNotice } from "@/components/ui/PendingNotice";
+import { PageSections } from "@/components/sections/PageSections";
 
 export const generateMetadata = metadataFor("facilities", "facilities");
 
 export default async function FacilitiesPage({ params }: PageProps<"/[locale]/facilities">) {
   const { locale, dict } = await resolveLocale(params);
   const t = dict.facilities;
+  const facilities = (await getContent()).facilities.filter(
+    (f) => f.photo.src && f.photo.width && f.photo.height,
+  );
   return (
     <>
       <PageHeader locale={locale} dict={dict} slug="facilities" title={t.title} lead={t.lead} />
@@ -32,9 +36,10 @@ export default async function FacilitiesPage({ params }: PageProps<"/[locale]/fa
             ))}
           </ul>
         ) : (
-          <PendingNotice dict={dict} locale={locale} detail={t.askBody} />
+          <PendingNotice slug="facilities" dict={dict} locale={locale} detail={t.askBody} />
         )}
       </div>
+      <PageSections slug="facilities" locale={locale} dict={dict} />
     </>
   );
 }

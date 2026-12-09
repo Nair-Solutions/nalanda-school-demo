@@ -1,20 +1,26 @@
 import type { Metadata } from "next";
 import { htmlLang, locales, type Locale } from "@/i18n/config";
-import { getDictionary, type Dictionary } from "@/i18n/get-dictionary";
+import type { Dictionary } from "@/i18n/get-dictionary";
+import { getContent } from "./cms";
 import { resolveLocale } from "./page";
 import { pagePath, type PageSlug } from "@/content/routes";
 import { getSiteUrl } from "./site";
 
 interface PageMetaInput {
   locale: Locale;
-  slug: PageSlug;
+  slug: string;
   title: string;
   description?: string;
 }
 
 /** Per-page metadata with canonical URL, hreflang alternates and Open Graph. */
-export function pageMetadata({ locale, slug, title, description }: PageMetaInput): Metadata {
-  const dict = getDictionary(locale);
+export async function pageMetadata({
+  locale,
+  slug,
+  title,
+  description,
+}: PageMetaInput): Promise<Metadata> {
+  const dict = (await getContent()).dict[locale];
   const desc = description ?? dict.meta.defaultDescription;
   const path = pagePath(locale, slug);
   const languages = Object.fromEntries(

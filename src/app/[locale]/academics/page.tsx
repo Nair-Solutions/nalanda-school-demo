@@ -5,6 +5,7 @@ import { metadataFor } from "@/lib/metadata";
 import { pagePath } from "@/content/routes";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { PendingNotice } from "@/components/ui/PendingNotice";
+import { PageSections } from "@/components/sections/PageSections";
 
 export const generateMetadata = metadataFor("academics", "academics");
 
@@ -44,6 +45,7 @@ export default async function AcademicsPage({ params }: PageProps<"/[locale]/aca
         </div>
 
         <PendingNotice
+          slug="academics"
           dict={dict}
           locale={locale}
           heading={t.streamsHeading}
@@ -89,6 +91,7 @@ export default async function AcademicsPage({ params }: PageProps<"/[locale]/aca
           </ul>
         </section>
       </div>
+      <PageSections slug="academics" locale={locale} dict={dict} />
     </>
   );
 }

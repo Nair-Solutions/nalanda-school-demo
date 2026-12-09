@@ -3,9 +3,9 @@
 import Image from "next/image";
 import { Expand, X } from "lucide-react";
 import { useRef } from "react";
-import { judoPoster } from "@/content/achievements";
 
 interface Props {
+  poster: { src: string; width: number; height: number };
   labels: {
     alt: string;
     open: string;
@@ -23,7 +23,13 @@ interface Props {
  * Shows the achievers poster at a readable size, with a native <dialog>
  * viewer (focus trap, Escape to close) and a link to the original file.
  */
-export function PosterViewer({ labels, sizes, priority = false, className = "" }: Props) {
+export function PosterViewer({
+  poster: judoPoster,
+  labels,
+  sizes,
+  priority = false,
+  className = "",
+}: Props) {
   const dialogRef = useRef<HTMLDialogElement>(null);
 
   return (

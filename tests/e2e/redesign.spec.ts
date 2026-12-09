@@ -18,6 +18,10 @@ test.describe("homepage call-back card", () => {
   }
 
   test("never claims success when delivery is not configured", async ({ page }) => {
+    // Real servers now keep every enquiry in the inbox, so simulate one with no email and no storage.
+    await page.route("**/api/enquiry", (route) =>
+      route.fulfill({ status: 503, json: { ok: false, status: "notConfigured" } }),
+    );
     await page.goto("/en");
     await fill(page);
     await page.getByTestId("callback-submit").click();
@@ -81,7 +85,8 @@ test.describe("search", () => {
   });
 
   test("opens with Ctrl+K and Enter goes to the first result", async ({ page }) => {
-    await page.goto("/en");
+    // The shortcut works once the page's scripts have loaded.
+    await page.goto("/en", { waitUntil: "networkidle" });
     await page.keyboard.press("Control+k");
     await expect(page.getByTestId("search-dialog")).toBeVisible();
     await page.getByTestId("search-input").fill("public disclosure");

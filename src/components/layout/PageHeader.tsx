@@ -9,7 +9,7 @@ import { jsonLdString } from "@/lib/json-ld";
 interface Props {
   locale: Locale;
   dict: Dictionary;
-  slug: PageSlug;
+  slug: string;
   title: string;
   lead?: string;
   /** Intermediate breadcrumb (e.g. Rules & Regulations for its sub-pages). */
@@ -18,7 +18,7 @@ interface Props {
 
 /** Page title band with breadcrumbs (visible and as BreadcrumbList structured data). */
 export function PageHeader({ locale, dict, slug, title, lead, parent }: Props) {
-  const crumbs: { slug: PageSlug; label: string }[] = [
+  const crumbs: { slug: string; label: string }[] = [
     { slug: "", label: dict.nav.home },
     ...(parent ? [{ slug: parent, label: dict.nav[pageNavKey[parent]] }] : []),
     { slug, label: title },

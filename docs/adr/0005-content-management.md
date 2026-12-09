@@ -1,6 +1,6 @@
 # ADR 0005: Content as typed files, no CMS (for now)
 
-- Status: Accepted (2026-10-25)
+- Status: Superseded (2026-12-10) by the website editor at `/admin` (see `docs/website-editor.md`). The school asked for staff to edit every page, upload documents and add pages themselves, without the agency. The TS files below remain as the seed content.
 
 ## Context
 

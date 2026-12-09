@@ -1,6 +1,6 @@
 import { resolveLocale } from "@/lib/page";
 import { metadataFor } from "@/lib/metadata";
-import { legacyGuidelinesUrl } from "@/content/school";
+import { getContent } from "@/lib/cms";
 import { DocumentPage } from "@/components/layout/DocumentPage";
 import { ExternalLink } from "@/components/ui/ExternalLink";
 
@@ -9,6 +9,7 @@ export const generateMetadata = metadataFor("guidelines", "guidelines");
 export default async function GuidelinesPage({ params }: PageProps<"/[locale]/guidelines">) {
   const { locale, dict } = await resolveLocale(params);
   const t = dict.guidelines;
+  const { legacyGuidelinesUrl } = (await getContent()).school;
   return (
     <DocumentPage locale={locale} dict={dict} slug="guidelines" title={t.title} lead={t.lead}>
       <section aria-labelledby="legacy-guidelines" className="rounded-2xl bg-white p-6">

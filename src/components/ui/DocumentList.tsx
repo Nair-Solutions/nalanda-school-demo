@@ -2,25 +2,29 @@ import { Download, FileText } from "lucide-react";
 import type { Locale } from "@/i18n/config";
 import { htmlLang } from "@/i18n/config";
 import { format, type Dictionary } from "@/i18n/get-dictionary";
-import type { PageSlug } from "@/content/routes";
-import { documentsFor } from "@/content/documents";
+import { getContent } from "@/lib/cms";
 
-function formatSize(kb: number, locale: Locale): string {
+/** Uploaded files are served by /files/…, which sends them as attachments with ?download=1. */
+export function downloadHref(file: string): string {
+  return file.startsWith("/files/") ? `${file}?download=1` : file;
+}
+
+export function formatSize(kb: number, locale: Locale): string {
   const nf = new Intl.NumberFormat(htmlLang[locale], { maximumFractionDigits: 1 });
   return kb >= 1024 ? `${nf.format(kb / 1024)} MB` : `${nf.format(kb)} KB`;
 }
 
 /** Downloadable documents for a page. Renders nothing when none are published yet. */
-export function DocumentList({
+export async function DocumentList({
   page,
   dict,
   locale,
 }: {
-  page: PageSlug;
+  page: string;
   dict: Dictionary;
   locale: Locale;
 }) {
-  const docs = documentsFor(page).filter((doc) => doc.file);
+  const docs = (await getContent()).documents.filter((doc) => doc.page === page && doc.file);
   if (docs.length === 0) return null;
   const dateFormat = new Intl.DateTimeFormat(htmlLang[locale], { dateStyle: "medium" });
   return (
@@ -57,7 +61,7 @@ export function DocumentList({
             </span>
             <span className="flex gap-2">
               <a
-                href={doc.file!}
+                href={doc.file}
                 target="_blank"
                 rel="noopener"
                 className="text-navy-800 ring-navy-800 hover:bg-navy-50 inline-flex min-h-11 items-center rounded-full px-4 font-semibold ring-2 ring-inset"
@@ -69,7 +73,7 @@ export function DocumentList({
                 </span>
               </a>
               <a
-                href={doc.file!}
+                href={downloadHref(doc.file)}
                 download
                 className="bg-crimson-800 hover:bg-crimson-700 inline-flex min-h-11 items-center gap-1.5 rounded-full px-4 font-semibold text-white"
               >

@@ -6,6 +6,7 @@ import { metadataFor } from "@/lib/metadata";
 import { pageNavKey, pagePath, type PageSlug } from "@/content/routes";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { PendingNotice } from "@/components/ui/PendingNotice";
+import { PageSections } from "@/components/sections/PageSections";
 
 export const generateMetadata = metadataFor("about", "about");
 
@@ -73,6 +74,7 @@ export default async function AboutPage({ params }: PageProps<"/[locale]/about">
       <section className="bg-navy-50">
         <div className="container-page grid gap-12 py-12 sm:py-16">
           <PendingNotice
+            slug="about"
             dict={dict}
             locale={locale}
             heading={t.storyHeading}
@@ -100,6 +102,7 @@ export default async function AboutPage({ params }: PageProps<"/[locale]/about">
           </div>
         </div>
       </section>
+      <PageSections slug="about" locale={locale} dict={dict} />
     </>
   );
 }

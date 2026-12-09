@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import { isLocale, type Locale } from "@/i18n/config";
-import { getDictionary, type Dictionary } from "@/i18n/get-dictionary";
+import type { Dictionary } from "@/i18n/get-dictionary";
+import { getContent } from "@/lib/cms";
 
 /** Resolve and validate the [locale] route param, returning the locale and its dictionary. */
 export async function resolveLocale(
@@ -8,5 +9,5 @@ export async function resolveLocale(
 ): Promise<{ locale: Locale; dict: Dictionary }> {
   const { locale } = await params;
   if (!isLocale(locale)) notFound();
-  return { locale, dict: getDictionary(locale) };
+  return { locale, dict: (await getContent()).dict[locale] };
 }

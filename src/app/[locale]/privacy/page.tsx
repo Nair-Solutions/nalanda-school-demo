@@ -1,6 +1,7 @@
 import { resolveLocale } from "@/lib/page";
 import { metadataFor } from "@/lib/metadata";
 import { PageHeader } from "@/components/layout/PageHeader";
+import { PageSections } from "@/components/sections/PageSections";
 
 export const generateMetadata = metadataFor("privacy", "privacy");
 
@@ -24,6 +25,7 @@ export default async function PrivacyPage({ params }: PageProps<"/[locale]/priva
           </section>
         ))}
       </div>
+      <PageSections slug="privacy" locale={locale} dict={dict} />
     </>
   );
 }

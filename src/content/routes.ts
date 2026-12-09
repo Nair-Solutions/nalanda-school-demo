@@ -72,6 +72,6 @@ export const legacyRedirects: Record<string, PageSlug> = {
   "/guidelines": "guidelines",
 };
 
-export function pagePath(locale: string, slug: PageSlug): string {
+export function pagePath(locale: string, slug: string): string {
   return slug ? `/${locale}/${slug}` : `/${locale}`;
 }

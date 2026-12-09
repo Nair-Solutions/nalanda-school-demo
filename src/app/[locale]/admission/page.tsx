@@ -3,6 +3,7 @@ import { metadataFor } from "@/lib/metadata";
 import { PageHeader } from "@/components/layout/PageHeader";
 import { PendingNotice } from "@/components/ui/PendingNotice";
 import { EnquiryForm } from "@/components/forms/EnquiryForm";
+import { PageSections } from "@/components/sections/PageSections";
 
 export const generateMetadata = metadataFor("admission", "admission");
 
@@ -35,6 +36,7 @@ export default async function AdmissionPage({ params }: PageProps<"/[locale]/adm
         </section>
 
         <PendingNotice
+          slug="admission"
           dict={dict}
           locale={locale}
           heading={t.detailsHeading}
@@ -60,6 +62,7 @@ export default async function AdmissionPage({ params }: PageProps<"/[locale]/adm
           </div>
         </section>
       </div>
+      <PageSections slug="admission" locale={locale} dict={dict} />
     </>
   );
 }
